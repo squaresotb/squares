@@ -1,0 +1,13 @@
+{
+  "license": "AGPL-3.0-or-later",
+  "name": "squares-proofs",
+  "private": true,
+  "type": "module",
+  "description": "Squares: the football result proofs.",
+  "dependencies": {
+    "@reclaimprotocol/attestor-core": "5.1.6",
+    "@reclaimprotocol/tls": "0.1.5",
+    "canonicalize": "2.1.0",
+    "viem": "2.57.4"
+  }
+}

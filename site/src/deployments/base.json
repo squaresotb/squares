@@ -1,0 +1,18 @@
+{
+  "rpc": "https://base-rpc.publicnode.com",
+  "rpcFallback": [
+    "https://base.drpc.org",
+    "https://mainnet.base.org"
+  ],
+  "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "boards": {
+    "practice": {
+      "board": "0x8852e7E3d98D4B7d7eA746E51B536BA6bB01B782",
+      "deployBlock": 70014213
+    },
+    "xmas26": {
+      "board": "0x7C2750c2E74CA1e8beB238d88D21696d2522f35d",
+      "deployBlock": 70025608
+    }
+  }
+}

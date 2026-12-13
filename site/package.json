@@ -1,0 +1,34 @@
+{
+  "name": "squares-site",
+  "private": true,
+  "type": "module",
+  "description": "The Squares on the Block website: a static app that talks to the board contract from the visitor's own wallet.",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "local": "node scripts/local.ts",
+    "shot": "node scripts/shot.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "puppeteer-core": "26.1.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.4",
+    "vitest": "5.0.3",
+    "wrangler": "4.149.0"
+  },
+  "dependencies": {
+    "@base-org/account": "2.6.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/space-grotesk": "5.3.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "viem": "2.57.4"
+  }
+}

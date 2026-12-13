@@ -1,0 +1,12 @@
+# A game for friends: nothing here is for crawlers or search engines.
+User-agent: *
+Disallow: /
+
+# Message apps may read a page to show its card when someone shares a link. They don't list it anywhere.
+User-agent: facebookexternalhit
+User-agent: Twitterbot
+User-agent: Slackbot
+User-agent: Discordbot
+User-agent: TelegramBot
+User-agent: WhatsApp
+Allow: /

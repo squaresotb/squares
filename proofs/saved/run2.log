@@ -1,0 +1,13 @@
+xmas25-det-min espnStatus: OK in 8.3s {"per":"4","st":"STATUS_FINAL"}
+xmas25-det-min espnLinesHome: OK in 6.6s {"c":"4","d1":"7","d2":"0","d3":"6","d4":"10","p1":"7","p2":"0","p3":"6","p4":"10"}
+xmas25-det-min espnLinesAway: OK in 6.5s {"c":"4","d1":"0","d2":"7","d3":"0","d4":"3","p1":"0","p2":"7","p3":"0","p4":"3"}
+xmas25-det-min bdlGame: OK in 1.4s {"h1":"7","h2":"null","h3":"6","h4":"10","ho":"null","hs":"23","st":"final","v1":"null","v2":"7","v3":"null","v4":"3","vo":"null","vs":"10"}
+xmas25-den-kc espnStatus: OK in 6.5s {"per":"4","st":"STATUS_FINAL"}
+xmas25-den-kc espnLinesHome: OK in 6.6s {"c":"4","d1":"0","d2":"7","d3":"3","d4":"3","p1":"0","p2":"7","p3":"3","p4":"3"}
+xmas25-den-kc espnLinesAway: OK in 6.5s {"c":"4","d1":"3","d2":"3","d3":"7","d4":"7","p1":"3","p2":"3","p3":"7","p4":"7"}
+xmas25-den-kc bdlGame: OK in 1.7s {"h1":"null","h2":"7","h3":"3","h4":"3","ho":"null","hs":"13","st":"final","v1":"3","v2":"3","v3":"7","v4":"7","vo":"null","vs":"20"}
+ot25-nyg-dal espnStatus: OK in 6.5s {"per":"5","st":"STATUS_FINAL"}
+ot25-nyg-dal espnLinesHome: OK in 6.6s {"c":"5","d1":"0","d2":"10","d3":"7","d4":"20","d5":"3","p1":"0","p2":"10","p3":"7","p4":"20","p5":"3"}
+ot25-nyg-dal espnLinesAway: OK in 6.5s {"c":"5","d1":"6","d2":"7","d3":"3","d4":"21","d5":"0","p1":"6","p2":"7","p3":"3","p4":"21","p5":"0"}
+ot25-nyg-dal bdlGame: OK in 1.6s {"h1":"null","h2":"10","h3":"7","h4":"20","ho":"3","hs":"40","st":"final","v1":"6","v2":"7","v3":"3","v4":"21","vo":"null","vs":"37"}
+all proved

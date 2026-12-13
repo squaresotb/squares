@@ -1,0 +1,23 @@
+HTTP/1.1 200 OK
+Date: Sat, 12 Dec 2026 05:34:20 GMT
+Content-Type: application/json; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+access-control-allow-credentials: true
+access-control-allow-headers: Origin, X-Requested-With, Content-Type, Accept, Authorization
+access-control-allow-methods: GET, POST, OPTIONS, PUT, PATCH, DELETE
+access-control-allow-origin: *
+cf-cache-status: DYNAMIC
+etag: W/"360-ub8SQnNhelKVNWKh8NRDIc6le3s"
+rndr-id: a81d29ca-60fc-407f
+Server: cloudflare
+vary: Accept-Encoding
+x-powered-by: Express
+x-ratelimit-limit: 5
+x-ratelimit-remaining: 4
+x-ratelimit-reset: 1797053721
+x-render-origin-server: Render
+CF-RAY: a68a5c002bfde3ae-LAX
+alt-svc: h3=":443"; ma=86400
+
+{"data":{"id":424186,"updated_at":"2026-03-29T14:15:59.739Z","visitor_team":{"id":25,"conference":"NFC","division":"NORTH","location":"Detroit","name":"Lions","full_name":"Detroit Lions","abbreviation":"DET"},"home_team":{"id":23,"conference":"NFC","division":"NORTH","location":"Minnesota","name":"Vikings","full_name":"Minnesota Vikings","abbreviation":"MIN"},"summary":"Vikings eliminate Lions with defense-dominating 23-10 victory, racking up 6 turnovers and 5 sacks","venue":"U.S. Bank Stadium","week":17,"date":"2025-12-25T21:30:00.000Z","season":2025,"postseason":false,"status":"Final","status_state":"final","home_team_score":23,"home_team_q1":7,"home_team_q2":null,"home_team_q3":6,"home_team_q4":10,"home_team_ot":null,"visitor_team_score":10,"visitor_team_q1":null,"visitor_team_q2":7,"visitor_team_q3":null,"visitor_team_q4":3,"visitor_team_ot":null}}

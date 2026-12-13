@@ -1,0 +1,286 @@
+{
+ "xmas25_dal_wsh": {
+  "game": {
+   "espnEvent": 401772710,
+   "espnHome": 28,
+   "espnAway": 6,
+   "bdlGame": 424185,
+   "bdlHome": 21,
+   "bdlAway": 19,
+   "kickoff": 1766685600
+  },
+  "periods": 4,
+  "homePts": [
+   3,
+   7,
+   10,
+   3,
+   0
+  ],
+  "awayPts": [
+   7,
+   17,
+   3,
+   3,
+   0
+  ],
+  "bdlNulls": 528,
+  "status": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/status\\\\?lang=en&region=us\\\",\\\"clock\\\":0\\\\.0,\\\"displayClock\\\":\\\"0:00\\\",\\\"period\\\":(?<per>[45]),\\\"type\\\":\\\\{\\\"id\\\":\\\"3\\\",\\\"name\\\":\\\"(?<st>STATUS_FINAL)\\\",\\\"state\\\":\\\"post\\\",\\\"completed\\\":true,\\\"description\\\":\\\"Final\\\",\\\"detail\\\":\\\"Final(?:/OT)?\\\",\\\"shortDetail\\\":\\\"Final(?:/OT)?\\\"(?:,\\\"altDetail\\\":\\\"OT\\\")?\\\\}\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/status\"}",
+   "context": "{\"extractedParameters\":{\"per\":\"4\",\"st\":\"STATUS_FINAL\"},\"providerHash\":\"0x79442d158ddfdb4c66094a2298db4c577556b1693d8e631b38ce545cc2abde9f\"}",
+   "identifier": "0xe6a606d205eee07d8cf6d1c44bfe48a4d22bdceb4b029e874eac91ad6f672456",
+   "owner": "0xa8c10dbbee092010bbddc6d52ef874f900d98992",
+   "timestampS": 1797053749,
+   "epoch": 1,
+   "signature": "0xf63620da3342789020ec0be6feb33a48d4d5b078e09de3e9d6b26da00c30334034399dfc70a2da8c86a1e8b03e18b0a7f4eb982b83a414f035127987db38eecb1b",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "home": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"count\\\":(?<c>[45]),\\\"pageIndex\\\":1,\\\"pageSize\\\":25,\\\"pageCount\\\":1,\\\"items\\\":\\\\[\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/28/linescores/1/1\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p1>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d1>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":1\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/28/linescores/1/2\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p2>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d2>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":2\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/28/linescores/1/3\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p3>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d3>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":3\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/28/linescores/1/4\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p4>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d4>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":4\\\\}(?:,\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/28/linescores/1/5\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p5>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d5>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":5\\\\})?\\\\]\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/28/linescores\"}",
+   "context": "{\"extractedParameters\":{\"c\":\"4\",\"d1\":\"3\",\"d2\":\"7\",\"d3\":\"10\",\"d4\":\"3\",\"p1\":\"3\",\"p2\":\"7\",\"p3\":\"10\",\"p4\":\"3\"},\"providerHash\":\"0xce5a438c0b460b67b2f1cea38114320db39c45698115014b98a536b73ce6a00d\"}",
+   "identifier": "0x4618ac3996c18bd5e68dbf8c94cb3900fdb11abb26ae04812f3fb30414f673c0",
+   "owner": "0x0f04a5f4351f8db8e6e6f8ed0b4f6c866d6d4e99",
+   "timestampS": 1797053759,
+   "epoch": 1,
+   "signature": "0x9e6ca399a9dc471e1c0c00bd2d85f3891db619ae2f81c85012a0be69d76e4e2b3d63eecfe5f3e726c757e55d6bbcef91e801e537101b770a30b29a4d61878ec01b",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "away": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"count\\\":(?<c>[45]),\\\"pageIndex\\\":1,\\\"pageSize\\\":25,\\\"pageCount\\\":1,\\\"items\\\":\\\\[\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/6/linescores/1/1\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p1>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d1>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":1\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/6/linescores/1/2\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p2>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d2>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":2\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/6/linescores/1/3\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p3>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d3>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":3\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/6/linescores/1/4\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p4>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d4>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":4\\\\}(?:,\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/6/linescores/1/5\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p5>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d5>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":5\\\\})?\\\\]\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772710/competitions/401772710/competitors/6/linescores\"}",
+   "context": "{\"extractedParameters\":{\"c\":\"4\",\"d1\":\"7\",\"d2\":\"17\",\"d3\":\"3\",\"d4\":\"3\",\"p1\":\"7\",\"p2\":\"17\",\"p3\":\"3\",\"p4\":\"3\"},\"providerHash\":\"0x0a254b6b072b6a34ccf30f0ce09e671bf72fa14e6833fc8f8e9e57565b6de949\"}",
+   "identifier": "0x67470fcbdb20dc1fe7aa9dd3ddc6dd0c79bd30a522bd796294789b492583215d",
+   "owner": "0xf42a01252c72fdf87f4808c202c942c0e35d5de1",
+   "timestampS": 1797053769,
+   "epoch": 1,
+   "signature": "0xba4ec1ee79e2276f92db8bc97faa177b64bf9b95b327bde76c07671c11e6de1762cbde5c1b116aa03fe8d6e0ba39eca2ee6c99215db27b249c5fcf2aede27a4c1b",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "bdl": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"data\\\":\\\\{\\\"id\\\":424185,\\\"updated_at\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"visitor_team\\\":\\\\{\\\"id\\\":19,\\\"conference\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"division\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"location\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"full_name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"abbreviation\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\")\\\\},\\\"home_team\\\":\\\\{\\\"id\\\":21,\\\"conference\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"division\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"location\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"full_name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"abbreviation\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\")\\\\},\\\"summary\\\":(?:null|\\\"(?:[^\\\"\\\\\\\\{}\\\\[\\\\]*]|\\\\\\\\[\\\"\\\\\\\\])*\\\"),\\\"venue\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"week\\\":[0-9]+,\\\"date\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"season\\\":[0-9]+,\\\"postseason\\\":(?:true|false),\\\"status\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"status_state\\\":\\\"(?<st>final)\\\",\\\"home_team_score\\\":(?<hs>[0-9]{1,3}),\\\"home_team_q1\\\":(?<h1>(?:[0-9]{1,2}|null)),\\\"home_team_q2\\\":(?<h2>(?:[0-9]{1,2}|null)),\\\"home_team_q3\\\":(?<h3>(?:[0-9]{1,2}|null)),\\\"home_team_q4\\\":(?<h4>(?:[0-9]{1,2}|null)),\\\"home_team_ot\\\":(?<ho>(?:[0-9]{1,2}|null)),\\\"visitor_team_score\\\":(?<vs>[0-9]{1,3}),\\\"visitor_team_q1\\\":(?<v1>(?:[0-9]{1,2}|null)),\\\"visitor_team_q2\\\":(?<v2>(?:[0-9]{1,2}|null)),\\\"visitor_team_q3\\\":(?<v3>(?:[0-9]{1,2}|null)),\\\"visitor_team_q4\\\":(?<v4>(?:[0-9]{1,2}|null)),\\\"visitor_team_ot\\\":(?<vo>(?:[0-9]{1,2}|null))\\\\}\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://api.balldontlie.io/nfl/v1/games/424185\"}",
+   "context": "{\"extractedParameters\":{\"h1\":\"3\",\"h2\":\"7\",\"h3\":\"10\",\"h4\":\"3\",\"ho\":\"null\",\"hs\":\"23\",\"st\":\"final\",\"v1\":\"7\",\"v2\":\"17\",\"v3\":\"3\",\"v4\":\"3\",\"vo\":\"null\",\"vs\":\"30\"},\"providerHash\":\"0x1d214738d4514e7a0f75d8da29ba88f0b4a67e6719fb742d4a59f415013b8ba2\"}",
+   "identifier": "0x2477e9271fa6440d1061cdf2778b3e8e67e9b39a32dd90872433330592f9316c",
+   "owner": "0x96df05aec49011a472a618fef09b3263c124f963",
+   "timestampS": 1797053774,
+   "epoch": 1,
+   "signature": "0x0a9e67c975fe0f8b7fee3d0a72be84283a436682e91a8ebafd09d4f911c62d9a18f379a968321d968b34904d665b0f5709e0930842e42575ea35c9e9d9ebba7a1b",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  }
+ },
+ "xmas25_det_min": {
+  "game": {
+   "espnEvent": 401772711,
+   "espnHome": 16,
+   "espnAway": 8,
+   "bdlGame": 424186,
+   "bdlHome": 23,
+   "bdlAway": 25,
+   "kickoff": 1766698200
+  },
+  "periods": 4,
+  "homePts": [
+   7,
+   0,
+   6,
+   10,
+   0
+  ],
+  "awayPts": [
+   0,
+   7,
+   0,
+   3,
+   0
+  ],
+  "bdlNulls": 690,
+  "status": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/status\\\\?lang=en&region=us\\\",\\\"clock\\\":0\\\\.0,\\\"displayClock\\\":\\\"0:00\\\",\\\"period\\\":(?<per>[45]),\\\"type\\\":\\\\{\\\"id\\\":\\\"3\\\",\\\"name\\\":\\\"(?<st>STATUS_FINAL)\\\",\\\"state\\\":\\\"post\\\",\\\"completed\\\":true,\\\"description\\\":\\\"Final\\\",\\\"detail\\\":\\\"Final(?:/OT)?\\\",\\\"shortDetail\\\":\\\"Final(?:/OT)?\\\"(?:,\\\"altDetail\\\":\\\"OT\\\")?\\\\}\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/status\"}",
+   "context": "{\"extractedParameters\":{\"per\":\"4\",\"st\":\"STATUS_FINAL\"},\"providerHash\":\"0xdfb25d84ecca4aa0f3ec7127f9003754407400eaa3f4207fd93d281ac7a4af66\"}",
+   "identifier": "0x16dfa5c763efa9804da995e9f6b3b70bb759db323756952ff998e5b3b93f083d",
+   "owner": "0x70e558038f97b17f43526389967e74d469dc14d7",
+   "timestampS": 1797053798,
+   "epoch": 1,
+   "signature": "0xb995dd7cf33dd721315a54fccbb69c4a17faed9e9473eb094eb52b894ae2e5464ed6c702df71e498c6ee339ec91b05b123b72be9b83c011a210043fa0a597e121c",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "home": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"count\\\":(?<c>[45]),\\\"pageIndex\\\":1,\\\"pageSize\\\":25,\\\"pageCount\\\":1,\\\"items\\\":\\\\[\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/16/linescores/1/1\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p1>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d1>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":1\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/16/linescores/1/2\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p2>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d2>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":2\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/16/linescores/1/3\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p3>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d3>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":3\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/16/linescores/1/4\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p4>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d4>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":4\\\\}(?:,\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/16/linescores/1/5\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p5>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d5>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":5\\\\})?\\\\]\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/16/linescores\"}",
+   "context": "{\"extractedParameters\":{\"c\":\"4\",\"d1\":\"7\",\"d2\":\"0\",\"d3\":\"6\",\"d4\":\"10\",\"p1\":\"7\",\"p2\":\"0\",\"p3\":\"6\",\"p4\":\"10\"},\"providerHash\":\"0x8b85a808fa4fa9f70c91ad41839a1eed1153606406f864240a8ed4f88428656b\"}",
+   "identifier": "0x4f88674d2e6092a4e621398cb2edfa623d6eebe9de6ea512b7d4541bef8daa9d",
+   "owner": "0x7f75ae976572d0c43e64c5a457b0cf04e5b2b919",
+   "timestampS": 1797053807,
+   "epoch": 1,
+   "signature": "0x7e34ebda12fec5d1776dc897efca2fe726469ed1619e6d8ba8432630a2f6f5bc058a74fc73571ada49511f6083cd09afbc4a2d344815e3e5ea9325c17d8a1f741c",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "away": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"count\\\":(?<c>[45]),\\\"pageIndex\\\":1,\\\"pageSize\\\":25,\\\"pageCount\\\":1,\\\"items\\\":\\\\[\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/8/linescores/1/1\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p1>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d1>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":1\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/8/linescores/1/2\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p2>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d2>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":2\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/8/linescores/1/3\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p3>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d3>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":3\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/8/linescores/1/4\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p4>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d4>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":4\\\\}(?:,\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/8/linescores/1/5\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p5>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d5>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":5\\\\})?\\\\]\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772711/competitions/401772711/competitors/8/linescores\"}",
+   "context": "{\"extractedParameters\":{\"c\":\"4\",\"d1\":\"0\",\"d2\":\"7\",\"d3\":\"0\",\"d4\":\"3\",\"p1\":\"0\",\"p2\":\"7\",\"p3\":\"0\",\"p4\":\"3\"},\"providerHash\":\"0x7237a087abd963dadddb8a703288a54c6f3f65568673713299f9a9b7524ee5b6\"}",
+   "identifier": "0xd4e3f55a5335a6d498f44c9afda50c4bf4acb2f78d3fed42d2ac32c25d8b0402",
+   "owner": "0x99b0f16aa1a502f931521becbe936e61c723fcc7",
+   "timestampS": 1797053817,
+   "epoch": 1,
+   "signature": "0x115f95c9f6e6aeb1a40e9e3b8626f988bf2aa4fbf36182d4270114e72fc87ac77040838c2d50cfce1fcc99cb0cf2bd6db918d96af3faa4788e51be04d3f7759c1c",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "bdl": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"data\\\":\\\\{\\\"id\\\":424186,\\\"updated_at\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"visitor_team\\\":\\\\{\\\"id\\\":25,\\\"conference\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"division\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"location\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"full_name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"abbreviation\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\")\\\\},\\\"home_team\\\":\\\\{\\\"id\\\":23,\\\"conference\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"division\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"location\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"full_name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"abbreviation\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\")\\\\},\\\"summary\\\":(?:null|\\\"(?:[^\\\"\\\\\\\\{}\\\\[\\\\]*]|\\\\\\\\[\\\"\\\\\\\\])*\\\"),\\\"venue\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"week\\\":[0-9]+,\\\"date\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"season\\\":[0-9]+,\\\"postseason\\\":(?:true|false),\\\"status\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"status_state\\\":\\\"(?<st>final)\\\",\\\"home_team_score\\\":(?<hs>[0-9]{1,3}),\\\"home_team_q1\\\":(?<h1>(?:[0-9]{1,2}|null)),\\\"home_team_q2\\\":(?<h2>(?:[0-9]{1,2}|null)),\\\"home_team_q3\\\":(?<h3>(?:[0-9]{1,2}|null)),\\\"home_team_q4\\\":(?<h4>(?:[0-9]{1,2}|null)),\\\"home_team_ot\\\":(?<ho>(?:[0-9]{1,2}|null)),\\\"visitor_team_score\\\":(?<vs>[0-9]{1,3}),\\\"visitor_team_q1\\\":(?<v1>(?:[0-9]{1,2}|null)),\\\"visitor_team_q2\\\":(?<v2>(?:[0-9]{1,2}|null)),\\\"visitor_team_q3\\\":(?<v3>(?:[0-9]{1,2}|null)),\\\"visitor_team_q4\\\":(?<v4>(?:[0-9]{1,2}|null)),\\\"visitor_team_ot\\\":(?<vo>(?:[0-9]{1,2}|null))\\\\}\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://api.balldontlie.io/nfl/v1/games/424186\"}",
+   "context": "{\"extractedParameters\":{\"h1\":\"7\",\"h2\":\"null\",\"h3\":\"6\",\"h4\":\"10\",\"ho\":\"null\",\"hs\":\"23\",\"st\":\"final\",\"v1\":\"null\",\"v2\":\"7\",\"v3\":\"null\",\"v4\":\"3\",\"vo\":\"null\",\"vs\":\"10\"},\"providerHash\":\"0x1fcf2305f41078df6a1d4dee47791fd4ba107d555703fbe0836c962129f11eb6\"}",
+   "identifier": "0xf53a275582e6f802984a51f7e68d0657e95a557829e65cccd31cb7bb3a32f2b5",
+   "owner": "0xbe00bbb69b9e4c0a7596d359cc74fa763f3dc68a",
+   "timestampS": 1797053822,
+   "epoch": 1,
+   "signature": "0x28680e05dd8bff21daf468c0c5452494d2eca812b0954a5fa3a1f021f541429110556b9827ca2a954da62b871512c3c69d7a01d92184d6f17f3fbdc3c4fad3131c",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  }
+ },
+ "xmas25_den_kc": {
+  "game": {
+   "espnEvent": 401772622,
+   "espnHome": 12,
+   "espnAway": 7,
+   "bdlGame": 424187,
+   "bdlHome": 14,
+   "bdlAway": 15,
+   "kickoff": 1766711700
+  },
+  "periods": 4,
+  "homePts": [
+   0,
+   7,
+   3,
+   3,
+   0
+  ],
+  "awayPts": [
+   3,
+   3,
+   7,
+   7,
+   0
+  ],
+  "bdlNulls": 529,
+  "status": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/status\\\\?lang=en&region=us\\\",\\\"clock\\\":0\\\\.0,\\\"displayClock\\\":\\\"0:00\\\",\\\"period\\\":(?<per>[45]),\\\"type\\\":\\\\{\\\"id\\\":\\\"3\\\",\\\"name\\\":\\\"(?<st>STATUS_FINAL)\\\",\\\"state\\\":\\\"post\\\",\\\"completed\\\":true,\\\"description\\\":\\\"Final\\\",\\\"detail\\\":\\\"Final(?:/OT)?\\\",\\\"shortDetail\\\":\\\"Final(?:/OT)?\\\"(?:,\\\"altDetail\\\":\\\"OT\\\")?\\\\}\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/status\"}",
+   "context": "{\"extractedParameters\":{\"per\":\"4\",\"st\":\"STATUS_FINAL\"},\"providerHash\":\"0x3c0e669e3217fa1f7b973577e66aedfd7932154e6ff26679f488ab7a604261d8\"}",
+   "identifier": "0x4f2411b206e92a66347b4740c8f5595c7659e20d9657629ec8651c68144baaf8",
+   "owner": "0x35153c8ba5e6dfde484a446e7c2963772339f86d",
+   "timestampS": 1797053841,
+   "epoch": 1,
+   "signature": "0x681c4ae8da4e15df21c2db4a2985aa973c5508e5dd10e28b11a3bb648ec5699d48e413eb9265637b3d3f9d49ae1c2c49cb388eca13ac6cfcc2d392d578d4c88e1c",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "home": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"count\\\":(?<c>[45]),\\\"pageIndex\\\":1,\\\"pageSize\\\":25,\\\"pageCount\\\":1,\\\"items\\\":\\\\[\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/12/linescores/1/1\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p1>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d1>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":1\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/12/linescores/1/2\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p2>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d2>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":2\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/12/linescores/1/3\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p3>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d3>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":3\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/12/linescores/1/4\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p4>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d4>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":4\\\\}(?:,\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/12/linescores/1/5\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p5>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d5>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":5\\\\})?\\\\]\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/12/linescores\"}",
+   "context": "{\"extractedParameters\":{\"c\":\"4\",\"d1\":\"0\",\"d2\":\"7\",\"d3\":\"3\",\"d4\":\"3\",\"p1\":\"0\",\"p2\":\"7\",\"p3\":\"3\",\"p4\":\"3\"},\"providerHash\":\"0x6d941c9513b08b22bab4fe671f671d9a63456ac2b4737684feececbd3930ccb7\"}",
+   "identifier": "0x68f7122a6cb3e0a8214517b94b79f69a7f593e05fd41af9123a2ad8b0ba70fe2",
+   "owner": "0xa2554862fc30cc217e7b1771944b7a82c2f676d0",
+   "timestampS": 1797053851,
+   "epoch": 1,
+   "signature": "0x94779e864ba7abe987d842e1344473f56486ae3221e8ab2602959e3a284ce01e2967b28146c5c22e7114010f630aea89dbe31d0446f85896054fb87251fec8ac1b",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "away": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"count\\\":(?<c>[45]),\\\"pageIndex\\\":1,\\\"pageSize\\\":25,\\\"pageCount\\\":1,\\\"items\\\":\\\\[\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/7/linescores/1/1\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p1>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d1>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":1\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/7/linescores/1/2\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p2>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d2>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":2\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/7/linescores/1/3\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p3>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d3>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":3\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/7/linescores/1/4\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p4>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d4>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":4\\\\}(?:,\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/7/linescores/1/5\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p5>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d5>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":5\\\\})?\\\\]\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772622/competitions/401772622/competitors/7/linescores\"}",
+   "context": "{\"extractedParameters\":{\"c\":\"4\",\"d1\":\"3\",\"d2\":\"3\",\"d3\":\"7\",\"d4\":\"7\",\"p1\":\"3\",\"p2\":\"3\",\"p3\":\"7\",\"p4\":\"7\"},\"providerHash\":\"0x6215d8912f7973168a02a9da892d5365567f78cad18181a1f6f45b330f239462\"}",
+   "identifier": "0x9b584227bb43f922bfea9ff13ef324ebf4592602ffb97905e272b0ef29be90fe",
+   "owner": "0xb082f785fa67b338c3f2684c4ea032153195342c",
+   "timestampS": 1797053860,
+   "epoch": 1,
+   "signature": "0xb15ec96eac3bb0eb71d13b1d8d2318f50f3b572bbebb0ad3fac4dded09f3ed9e0a7b7a335f1d6705b9d6ed6b4f1ff45d394dc747b93c895b1d180da65b4b97131c",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "bdl": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"data\\\":\\\\{\\\"id\\\":424187,\\\"updated_at\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"visitor_team\\\":\\\\{\\\"id\\\":15,\\\"conference\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"division\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"location\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"full_name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"abbreviation\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\")\\\\},\\\"home_team\\\":\\\\{\\\"id\\\":14,\\\"conference\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"division\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"location\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"full_name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"abbreviation\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\")\\\\},\\\"summary\\\":(?:null|\\\"(?:[^\\\"\\\\\\\\{}\\\\[\\\\]*]|\\\\\\\\[\\\"\\\\\\\\])*\\\"),\\\"venue\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"week\\\":[0-9]+,\\\"date\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"season\\\":[0-9]+,\\\"postseason\\\":(?:true|false),\\\"status\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"status_state\\\":\\\"(?<st>final)\\\",\\\"home_team_score\\\":(?<hs>[0-9]{1,3}),\\\"home_team_q1\\\":(?<h1>(?:[0-9]{1,2}|null)),\\\"home_team_q2\\\":(?<h2>(?:[0-9]{1,2}|null)),\\\"home_team_q3\\\":(?<h3>(?:[0-9]{1,2}|null)),\\\"home_team_q4\\\":(?<h4>(?:[0-9]{1,2}|null)),\\\"home_team_ot\\\":(?<ho>(?:[0-9]{1,2}|null)),\\\"visitor_team_score\\\":(?<vs>[0-9]{1,3}),\\\"visitor_team_q1\\\":(?<v1>(?:[0-9]{1,2}|null)),\\\"visitor_team_q2\\\":(?<v2>(?:[0-9]{1,2}|null)),\\\"visitor_team_q3\\\":(?<v3>(?:[0-9]{1,2}|null)),\\\"visitor_team_q4\\\":(?<v4>(?:[0-9]{1,2}|null)),\\\"visitor_team_ot\\\":(?<vo>(?:[0-9]{1,2}|null))\\\\}\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://api.balldontlie.io/nfl/v1/games/424187\"}",
+   "context": "{\"extractedParameters\":{\"h1\":\"null\",\"h2\":\"7\",\"h3\":\"3\",\"h4\":\"3\",\"ho\":\"null\",\"hs\":\"13\",\"st\":\"final\",\"v1\":\"3\",\"v2\":\"3\",\"v3\":\"7\",\"v4\":\"7\",\"vo\":\"null\",\"vs\":\"20\"},\"providerHash\":\"0xc904637eb83ab208faa445d417abbb1a1879514856b2865a84aa09dd72c9e260\"}",
+   "identifier": "0x8327dbf13a346dfc3ab5565b685b30d55809b307bcbd29103f8b6f7c6e53e9a8",
+   "owner": "0xaae1ceeb312a4ea9404a9b0047e3ba5fa975b80c",
+   "timestampS": 1797053865,
+   "epoch": 1,
+   "signature": "0xce03ea6542a2d9995d6cce1e3f3817c3912bf7920aaf871d4bb25c59648e1884104634d27c37acc0b962e8d0c54dacb154792fc8bfead7aff55ea8a8a67bcaeb1b",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  }
+ },
+ "ot25_nyg_dal": {
+  "game": {
+   "espnEvent": 401772834,
+   "espnHome": 6,
+   "espnAway": 19,
+   "bdlGame": 423963,
+   "bdlHome": 19,
+   "bdlAway": 20,
+   "kickoff": 1757869200
+  },
+  "periods": 5,
+  "homePts": [
+   0,
+   10,
+   7,
+   20,
+   3
+  ],
+  "awayPts": [
+   6,
+   7,
+   3,
+   21,
+   0
+  ],
+  "bdlNulls": 513,
+  "status": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/status\\\\?lang=en&region=us\\\",\\\"clock\\\":0\\\\.0,\\\"displayClock\\\":\\\"0:00\\\",\\\"period\\\":(?<per>[45]),\\\"type\\\":\\\\{\\\"id\\\":\\\"3\\\",\\\"name\\\":\\\"(?<st>STATUS_FINAL)\\\",\\\"state\\\":\\\"post\\\",\\\"completed\\\":true,\\\"description\\\":\\\"Final\\\",\\\"detail\\\":\\\"Final(?:/OT)?\\\",\\\"shortDetail\\\":\\\"Final(?:/OT)?\\\"(?:,\\\"altDetail\\\":\\\"OT\\\")?\\\\}\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/status\"}",
+   "context": "{\"extractedParameters\":{\"per\":\"5\",\"st\":\"STATUS_FINAL\"},\"providerHash\":\"0x10290462ae6a4775a81307a43244fa036d084a820092c4b04a0873624f469b4f\"}",
+   "identifier": "0x7df80798ee0faa428330101fb08143cee4bbb94fb33cdd4f6152aa573e2c1034",
+   "owner": "0xac8aaec5bea8194ed50ea3d6bebabb349a435b09",
+   "timestampS": 1797053884,
+   "epoch": 1,
+   "signature": "0xea1537a1cbbcc504cb68337f9d459c9f569dda5eab98d3df74aa79c2b7d84c6a0db3a75cd66625db33dce50eb3c0de5ff041913e0c686b800d13fac535af20211c",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "home": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"count\\\":(?<c>[45]),\\\"pageIndex\\\":1,\\\"pageSize\\\":25,\\\"pageCount\\\":1,\\\"items\\\":\\\\[\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/6/linescores/1/1\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p1>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d1>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":1\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/6/linescores/1/2\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p2>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d2>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":2\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/6/linescores/1/3\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p3>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d3>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":3\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/6/linescores/1/4\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p4>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d4>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":4\\\\}(?:,\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/6/linescores/1/5\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p5>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d5>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":5\\\\})?\\\\]\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/6/linescores\"}",
+   "context": "{\"extractedParameters\":{\"c\":\"5\",\"d1\":\"0\",\"d2\":\"10\",\"d3\":\"7\",\"d4\":\"20\",\"d5\":\"3\",\"p1\":\"0\",\"p2\":\"10\",\"p3\":\"7\",\"p4\":\"20\",\"p5\":\"3\"},\"providerHash\":\"0x461d8cf0e058d408826b25bdfd0ca1493924410664ee6f99cea749c72a5a73d1\"}",
+   "identifier": "0x7c4264799863531cf0074a4fc0a53ddc8d17ec7e5d10b8315106ab18bdd701b1",
+   "owner": "0x0217d81b30f579322597bcd6103177ad257e0d50",
+   "timestampS": 1797053894,
+   "epoch": 1,
+   "signature": "0x2209bfd3e256a1b254d70ebc73a2f1cb7dc3233828a58a7ff67322343dda78161cfa87217e063b8c68e1c1b8b70192ab428dacf23294fc084a7b59b1796fbf701b",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "away": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"count\\\":(?<c>[45]),\\\"pageIndex\\\":1,\\\"pageSize\\\":25,\\\"pageCount\\\":1,\\\"items\\\":\\\\[\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/19/linescores/1/1\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p1>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d1>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":1\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/19/linescores/1/2\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p2>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d2>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":2\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/19/linescores/1/3\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p3>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d3>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":3\\\\},\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/19/linescores/1/4\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p4>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d4>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":4\\\\}(?:,\\\\{\\\"\\\\$ref\\\":\\\"http://sports\\\\.core\\\\.api\\\\.espn\\\\.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/19/linescores/1/5\\\\?lang=en&region=us\\\",\\\"value\\\":(?<p5>[0-9]{1,2})\\\\.0,\\\"displayValue\\\":\\\"(?<d5>[0-9]{1,2})\\\",\\\"source\\\":\\\\{\\\"id\\\":\\\"[0-9]+\\\",\\\"description\\\":\\\"[^\\\"*\\\\\\\\{}\\\\[\\\\]]*\\\"\\\\},\\\"period\\\":5\\\\})?\\\\]\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401772834/competitions/401772834/competitors/19/linescores\"}",
+   "context": "{\"extractedParameters\":{\"c\":\"5\",\"d1\":\"6\",\"d2\":\"7\",\"d3\":\"3\",\"d4\":\"21\",\"d5\":\"0\",\"p1\":\"6\",\"p2\":\"7\",\"p3\":\"3\",\"p4\":\"21\",\"p5\":\"0\"},\"providerHash\":\"0x4f419dcd9d263463dae0b4cae7497d43463f580110eeca2fb1413bdfcf341ee8\"}",
+   "identifier": "0xb540defa6caa07a5252c0617b42725af716de392618c07d7de61ca9329ff52b7",
+   "owner": "0x00f13c0fb6c5d12db00d8dd3d743d538aca21a6c",
+   "timestampS": 1797053903,
+   "epoch": 1,
+   "signature": "0xd7a5dc15294a3e22387902b101a2494ad0bd28763a346b9a1acbc1ecf5dbf4d30680dcb49b272f70ece43cb1941615c3f62ec91c6a4d4d0e9271e758b3149e681c",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  },
+  "bdl": {
+   "provider": "http",
+   "parameters": "{\"headers\":{\"User-Agent\":\"reclaim/0.0.1\",\"accept\":\"application/json\"},\"method\":\"GET\",\"responseMatches\":[{\"type\":\"regex\",\"value\":\"^HTTP/1\\\\.1 200 [^\\\\r\\\\n]*\\\\r\\\\n(?:[^\\\\r\\\\n]+\\\\r\\\\n)*\\\\r\\\\n\\\\{\\\"data\\\":\\\\{\\\"id\\\":423963,\\\"updated_at\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"visitor_team\\\":\\\\{\\\"id\\\":20,\\\"conference\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"division\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"location\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"full_name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"abbreviation\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\")\\\\},\\\"home_team\\\":\\\\{\\\"id\\\":19,\\\"conference\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"division\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"location\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"full_name\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"abbreviation\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\")\\\\},\\\"summary\\\":(?:null|\\\"(?:[^\\\"\\\\\\\\{}\\\\[\\\\]*]|\\\\\\\\[\\\"\\\\\\\\])*\\\"),\\\"venue\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"week\\\":[0-9]+,\\\"date\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"season\\\":[0-9]+,\\\"postseason\\\":(?:true|false),\\\"status\\\":(?:null|true|false|-?[0-9]+|\\\"[^\\\"\\\\\\\\{}\\\\[\\\\]*]*\\\"),\\\"status_state\\\":\\\"(?<st>final)\\\",\\\"home_team_score\\\":(?<hs>[0-9]{1,3}),\\\"home_team_q1\\\":(?<h1>(?:[0-9]{1,2}|null)),\\\"home_team_q2\\\":(?<h2>(?:[0-9]{1,2}|null)),\\\"home_team_q3\\\":(?<h3>(?:[0-9]{1,2}|null)),\\\"home_team_q4\\\":(?<h4>(?:[0-9]{1,2}|null)),\\\"home_team_ot\\\":(?<ho>(?:[0-9]{1,2}|null)),\\\"visitor_team_score\\\":(?<vs>[0-9]{1,3}),\\\"visitor_team_q1\\\":(?<v1>(?:[0-9]{1,2}|null)),\\\"visitor_team_q2\\\":(?<v2>(?:[0-9]{1,2}|null)),\\\"visitor_team_q3\\\":(?<v3>(?:[0-9]{1,2}|null)),\\\"visitor_team_q4\\\":(?<v4>(?:[0-9]{1,2}|null)),\\\"visitor_team_ot\\\":(?<vo>(?:[0-9]{1,2}|null))\\\\}\\\\}$\"}],\"responseRedactions\":[],\"url\":\"https://api.balldontlie.io/nfl/v1/games/423963\"}",
+   "context": "{\"extractedParameters\":{\"h1\":\"null\",\"h2\":\"10\",\"h3\":\"7\",\"h4\":\"20\",\"ho\":\"3\",\"hs\":\"40\",\"st\":\"final\",\"v1\":\"6\",\"v2\":\"7\",\"v3\":\"3\",\"v4\":\"21\",\"vo\":\"null\",\"vs\":\"37\"},\"providerHash\":\"0xff3c0da146ccc819aad01610356f2bb264a2ac8ae528b73660f51a858a1897ca\"}",
+   "identifier": "0x2717b6b5a554b7f4f44433eaf7a13bc8969fc1c2a71950e0b72b50fdbd1d5e2e",
+   "owner": "0x7b3a8737d2d7e9762aa657f40f0310d07a0ab228",
+   "timestampS": 1797053908,
+   "epoch": 1,
+   "signature": "0x2bd3131fd5d4c965707c9c5291a5456353b98c865573f31fd6617487aa6970e83978a112da6ff05ecbea92fc85c89c5f4262ca98f1d5866185cb26fa7c69cf811c",
+   "witness": "0x244897572368eadf65bfbc5aec98d8e5443a9072"
+  }
+ }
+}

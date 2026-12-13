@@ -1,0 +1,25 @@
+{
+ "name": "Christmas 2026",
+ "about": "The four NFL games on Christmas Eve and Christmas Day.",
+ "biddingOpens": 1797556200,
+ "biddingCloses": 1798161000,
+ "resultWait": 432000,
+ "minimums": [
+  14, 3, 2, 12, 8, 2, 5, 14, 2, 3,
+  4, 2, 1, 3, 3, 1, 2, 4, 2, 1,
+  2, 1, 1, 1, 1, 1, 1, 2, 1, 1,
+  12, 2, 1, 6, 3, 1, 5, 9, 1, 2,
+  8, 4, 1, 5, 4, 1, 4, 8, 2, 2,
+  2, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  7, 1, 1, 5, 3, 1, 2, 4, 1, 2,
+  16, 3, 2, 9, 8, 1, 4, 10, 2, 3,
+  3, 2, 1, 2, 2, 1, 1, 2, 1, 1,
+  2, 1, 1, 2, 2, 1, 2, 3, 1, 1
+ ],
+ "games": [
+  {"espnEvent": 401873140, "espnHome": 21, "espnAway": 34, "bdlGame": 1392440, "bdlHome": 18, "bdlAway": 10, "kickoff": 1798161300},
+  {"espnEvent": 401873141, "espnHome": 3, "espnAway": 9, "bdlGame": 1392441, "bdlHome": 24, "bdlAway": 22, "kickoff": 1798221600},
+  {"espnEvent": 401873142, "espnHome": 7, "espnAway": 2, "bdlGame": 1392442, "bdlHome": 15, "bdlAway": 3, "kickoff": 1798234200},
+  {"espnEvent": 401873143, "espnHome": 26, "espnAway": 14, "bdlGame": 1392443, "bdlHome": 31, "bdlAway": 32, "kickoff": 1798247700}
+ ]
+}

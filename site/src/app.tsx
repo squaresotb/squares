@@ -1,0 +1,587 @@
+import { useEffect, useMemo, useState } from "react";
+import type { Address } from "viem";
+import { WalletButton } from "./WalletButton";
+import { chain } from "./chain";
+import { Privacy, Rules, Terms } from "./Legal";
+import { PAYOUT_NAMES, WEIGHTS, boardFor, current, past, type BoardInfo } from "./config";
+import type { BoardState, Item, Money, SquareState } from "./data";
+import { openPasskeyBuy } from "./fund";
+import { Link, usePath } from "./route";
+import { type Step, failureText, placeBid, withdraw } from "./send";
+import { Stats } from "./Stats";
+import { step as countStep, track } from "./track";
+import { ONE, SHARES, SHARE_GAMES, awayDigit, countdown, fair, fairText, heat, homeDigit, nextBid, pair, parseBid, pct, due, usd, whenDate } from "./squares";
+import { type Live, useBoard, useNow } from "./useBoard";
+import { PASSKEY_NAME, WalletProvider, short, useWallet } from "./wallet";
+
+type Phase = "preview" | "bidding" | "playing" | "done";
+
+const EMPTY: SquareState[] = Array.from({ length: 100 }, () => ({ holder: null, price: 0n }));
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const STEP_TEXT: Record<Step, string> = { approve: "Approve the USDC in your wallet…", send: "Confirm in your wallet…", wait: "Waiting for the network…" };
+
+export function App() {
+  return (
+    <WalletProvider>
+      <Shell />
+    </WalletProvider>
+  );
+}
+
+function Logo() {
+  return (
+    <svg aria-hidden="true" width="36" height="36" viewBox="0 0 28 28">
+      <rect x="1" y="1" width="12" height="12" fill="#0052ff" />
+      <rect x="15" y="1" width="12" height="12" fill="none" stroke="#0c1424" strokeWidth="2" />
+      <rect x="1" y="15" width="12" height="12" fill="none" stroke="#0c1424" strokeWidth="2" />
+      <rect x="15" y="15" width="12" height="12" fill="#0a7d4f" />
+    </svg>
+  );
+}
+
+function Shell() {
+  const wallet = useWallet();
+  const path = usePath();
+  const named = path.match(/^\/board\/([a-z0-9]+)(\/activity)?$/);
+  const me = wallet.account?.toLowerCase() ?? null;
+  const activity = path === "/activity" || Boolean(named?.[2]);
+  const board = (named && boardFor(named[1])) || current;
+  const live = useBoard(board, wallet.account);
+  // The site's own visit counting: the kind of page, never which board or wallet (track.ts).
+  const counted = path === "/stats" ? null : path === "/rules" || path === "/terms" || path === "/privacy" || path === "/history" ? path.slice(1) : activity ? "activity" : "board";
+  useEffect(() => {
+    if (counted) track(counted);
+  }, [counted]);
+  const page =
+    path === "/stats" ? <Stats /> : path === "/rules" ? <Rules /> : path === "/terms" ? <Terms /> : path === "/privacy" ? <Privacy /> : path === "/history" ? <History /> : activity ? <Feed all history={live.history} who={(a) => (a === null ? "nobody yet" : a === me ? "you" : short(a))} info={board} /> : <BoardPage key={board.key} board={board} live={live} />;
+  return (
+    <div className="page">
+      <header className="top">
+        <div className="brand">
+          <Link to="/" className="home">
+            <Logo />
+            <span className="name">squares on the block</span>
+          </Link>
+          {board.address && (
+            <a className="pill" href={`${chain.explorer}/address/${board.address}`} target="_blank" rel="noreferrer">
+              board {short(board.address)}
+            </a>
+          )}
+          {board.address && (
+            <a className="pill" href={`${chain.sources}/${board.address}`} target="_blank" rel="noreferrer">
+              verified source
+            </a>
+          )}
+        </div>
+        <WalletButton money={live.money} />
+      </header>
+      {page}
+      <footer className="foot">
+        <Link to="/">Board</Link>
+        <Link to="/activity">Activity</Link>
+        <Link to="/rules">Rules</Link>
+        <Link to="/history">Past boards</Link>
+        <Link to="/terms">Terms</Link>
+        <Link to="/privacy">Privacy</Link>
+        <span className="muted">No fee. No admin key. A game among friends.</span>
+        <span className="muted copy">© 2026 Squares on the Block</span>
+      </footer>
+    </div>
+  );
+}
+
+function History() {
+  return (
+    <section className="card legal">
+      <h1>Past boards</h1>
+      {past.length === 0 && <p>{current.name} is the first board. Each finished board will be listed here with its squares, every bid, the results and the payouts, read from the blockchain.</p>}
+      <ul>
+        {past.map((b) => (
+          <li key={b.key}>
+            <Link to={`/board/${b.key}`}>{b.name}</Link> · {b.games.map((g) => `${g.away} @ ${g.home}`).join(", ")}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
+  const wallet = useWallet();
+  const me = wallet.account?.toLowerCase() ?? null;
+  const now = useNow();
+  const [sel, setSel] = useState(70);
+
+  const state = live.state;
+  const squares = state?.squares ?? EMPTY;
+  const pot = state?.pot ?? 0n;
+  const phase: Phase = !board.address || now < board.opens ? "preview" : now < board.closes ? "bidding" : state && state.nextGame >= board.games.length ? "done" : "playing";
+  const sold = squares.filter((s) => s.holder).length;
+  const mine = squares.map((s, id) => ({ ...s, id })).filter((s) => me && s.holder === me);
+  const won = useMemo(() => {
+    const by = new Map<number, bigint>();
+    let mineTotal = 0n;
+    for (const it of live.history) {
+      if (it.kind !== "paid") continue;
+      if (it.payout < 4) by.set(it.square, (by.get(it.square) ?? 0n) + it.amount);
+      if (me && it.who === me) mineTotal += it.amount;
+    }
+    return { by, mineTotal };
+  }, [live.history, me]);
+  // Squares this wallet bid on and no longer holds.
+  const outbid = useMemo(() => {
+    const out = new Set<number>();
+    if (!me) return out;
+    for (const it of live.history) if (it.kind === "bid" && it.who === me && squares[it.square].holder !== me) out.add(it.square);
+    return out;
+  }, [live.history, me, squares]);
+  const who = (a: string | null): string => (a === null ? "nobody yet" : a === me ? "you" : short(a));
+
+  return (
+    <>
+      {(phase === "bidding" || phase === "preview") && <Funds money={live.money} />}
+      <div className="strip">
+        <div className="hash" />
+        <div className="tag">
+          {phase === "preview" ? "opening soon" : phase === "bidding" ? "going once" : phase === "playing" ? "sold" : "settled"} · {board.name} · {board.games.length} NFL {board.games.length === 1 ? "game" : "games"}
+        </div>
+        <div className="hash" />
+      </div>
+
+      <section className="tiles">
+        <div className="tile">
+          <div className="k">{phase === "preview" ? "bidding opens" : phase === "bidding" ? "auction ends - bidding closes in" : phase === "playing" ? "bidding closed" : "board settled"}</div>
+          <div className={phase === "preview" ? "v date" : "v"}>{phase === "preview" ? whenDate(board.opens) : phase === "bidding" ? countdown(board.closes - now) : phase === "playing" ? gameName(board, state?.nextGame ?? 0) : "all paid"}</div>
+          <div className="k">{phase === "preview" ? `auction ends - bidding closes ${whenDate(board.closes)}` : phase === "bidding" ? `${whenDate(board.closes)} · no extensions` : phase === "playing" ? "next game to settle" : "thanks for playing"}</div>
+        </div>
+        <div className="tile">
+          <div className="k">pot, held by the contract</div>
+          <div className="v">
+            {usd(pot)} <small>USDC</small>
+          </div>
+          <div className="k">no fee · no admin key</div>
+        </div>
+        <div className="tile">
+          <div className="k">squares sold</div>
+          <div className="v">
+            {sold} <small>of 100</small>
+          </div>
+          <div className="k">{phase === "bidding" || phase === "preview" ? Math.max(...board.minimums) > 1 ? `opening bids $1 to $${Math.max(...board.minimums)}` : "open squares start at $1" : "bidding is closed"}</div>
+        </div>
+        <div className="tile">
+          <div className="k">you hold</div>
+          <div className="v blue">
+            {mine.length} <small>{mine.length === 1 ? "square" : "squares"}{mine.length ? ` · ${usd(mine.reduce((a, s) => a + s.price, 0n))}` : ""}</small>
+          </div>
+          <div className="k">
+            {!me ? "connect a wallet to bid" : phase === "bidding" && outbid.size > 0 ? `outbid on ${outbid.size}: ${[...outbid].map(pair).join(", ")}` : phase === "bidding" || phase === "preview" ? `fair value now ${usd(mine.reduce((a, s) => a + fair(s.id, pot), 0n))}` : `paid to you so far ${usd(won.mineTotal)}`}
+          </div>
+        </div>
+      </section>
+
+      {live.stale && <p className="notice">Can't reach the network right now. These numbers may be out of date.</p>}
+
+      <main className="layout">
+        <div className="left">
+        <section className="card grid-card">
+          <div className="axes">away team's last digit →</div>
+          <div className="board">
+          <div className="home-axis">
+            <span className="turn">home team's last digit</span>
+            <span aria-hidden="true">↓</span>
+          </div>
+          <div className="grid" role="group" aria-label="The board">
+            <div />
+            {DIGITS.map((a) => (
+              <div key={a} className="axis">
+                {a}
+              </div>
+            ))}
+            {DIGITS.map((h) => (
+              <Row key={h} h={h} squares={squares} mins={board.minimums} pot={pot} me={me} sel={sel} phase={phase} won={won.by} outbid={outbid} onPick={setSel} />
+            ))}
+          </div>
+          </div>
+          <div className="legend">
+            <span>
+              <i className="sw you" /> yours
+            </span>
+            <span>
+              <i className="sw outbid" /> you were outbid
+            </span>
+            <span>
+              <i className="sw sold" /> sold: price to beat
+            </span>
+            <span>
+              <i className="sw open" /> open: opening bid
+            </span>
+            <span>{phase === "preview" ? "%: share of past payouts · " : ""}small numbers: {phase === "preview" ? "opening bid" : `share of past payouts${pot > 0n ? ", then fair price at this pot" : ""}`} · deeper blue: wins more often</span>
+          </div>
+        </section>
+
+      <section className="card how">
+          <h2>how it works</h2>
+          <ol>
+            <li>Connect a wallet and add USDC on Base. The (i) by the wallet button says how.</li>
+            <li>The board is 100 squares: every pair of last digits, home team by away team. There is no random draw. You bid on the pairs you want.</li>
+            <li>Every bid is public. A first bid is at least the square's opening bid{Math.max(...board.minimums) > 1 ? `, $1 to $${Math.max(...board.minimums)} here` : " of $1"}, and each later bid at least $1 more. If you are outbid, your money goes straight back to your wallet. You can raise your own bid.</li>
+            <li>Bidding opens {whenDate(board.opens)} and closes {whenDate(board.closes)}, with no extensions. The last bid on the chain before then wins the square.</li>
+            <li>The pot is everything the winning bids paid{board.games.length > 1 && <>, split equally between the {board.games.length} games</>}. Each game pays 10% after the first quarter, 20% at the half, 20% after the third quarter and 50% at the final score, overtime included.</li>
+            <li>If a payout lands on a square nobody bought, it rolls into the next payout. If the last game's final lands on one, that payout is refunded to every sold square in proportion to what it paid.</li>
+            <li>The fair price shown on a square is its share of past payouts ({SHARE_GAMES.toLocaleString("en-US")} games, 2015 to 2025) times the pot right now. It is a guide, not a promise.</li>
+          </ol>
+          <p className="small muted">Money is USDC on Base, held by a contract nobody controls{board.address && <>, whose <a href={`${chain.sources}/${board.address}`} target="_blank" rel="noreferrer">source code is public and verified</a></>}. Results are proven from two score sources that must agree. Network fees are paid by your wallet: under a cent to about 10 cents a bid, depending on the wallet. The full <Link to="/rules">rules</Link> are short.</p>
+        </section>
+        </div>
+        <aside className="side">
+          <SquarePanel key={`${sel}-${squares[sel].price}-${squares[sel].holder}`} board={board} outbid={phase === "bidding" && outbid.has(sel)} id={sel} square={squares[sel]} pot={pot} phase={phase} me={me} money={live.money} who={who} won={won.by.get(sel) ?? 0n} reload={live.reload} />
+          {me && live.money && live.money.balance > 0n && board.address && <Balance money={live.money} address={board.address} reload={live.reload} />}
+          <Games info={board} state={state} history={live.history} pot={pot} who={who} />
+          <Feed history={live.history} who={who} info={board} />
+        </aside>
+      </main>
+    </>
+  );
+}
+
+const gameName = (info: BoardInfo, i: number): string => (info.games[i] ? `${info.games[i].away} @ ${info.games[i].home}` : "");
+
+function Row({ h, squares, mins, pot, me, sel, phase, won, outbid, onPick }: { h: number; squares: SquareState[]; mins: number[]; pot: bigint; me: string | null; sel: number; phase: Phase; won: Map<number, bigint>; outbid: Set<number>; onPick: (id: number) => void }) {
+  return (
+    <>
+      <div className="axis">{h}</div>
+      {DIGITS.map((a) => {
+        const id = h * 10 + a;
+        const s = squares[id];
+        const preview = phase === "preview";
+        const cls = ["cell", `heat${heat(id)}`, preview || s.holder ? "" : "open", me && s.holder === me ? "you" : "", phase === "bidding" && outbid.has(id) ? "outbid" : "", id === sel ? "sel" : "", won.has(id) ? "won" : ""].join(" ");
+        const main = preview ? pct(SHARES[id]) : s.holder ? usd(s.price) : phase === "bidding" ? `$${mins[id]}` : "–";
+        const lost = phase === "bidding" && outbid.has(id);
+        const sub = preview ? `$${mins[id]}` : lost ? "outbid" : won.has(id) ? `won ${usd(won.get(id)!)}` : pct(SHARES[id]);
+        // Once there is a pot, the fair price sits under the share; a won or outbid square keeps its one line.
+        const fairLine = !preview && !lost && !won.has(id) && pot > 0n ? fairText(fair(id, pot)) : "";
+        return (
+          <button key={id} type="button" className={cls} aria-pressed={id === sel} aria-label={`Home ${h}, away ${a}: ${s.holder ? usd(s.price) : `open at $${mins[id]}`}${me && s.holder === me ? ", yours" : lost ? ", you were outbid" : ""}`} onClick={() => onPick(id)}>
+            <span>{main}</span>
+            {sub && (
+              <small>
+                {preview && <em>opens </em>}
+                {sub}
+              </small>
+            )}
+            {fairLine && <small className="fairline">{fairLine}</small>}
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+function SquarePanel({ board, outbid, id, square, pot, phase, me, money, who, won, reload }: { board: BoardInfo; outbid: boolean; id: number; square: SquareState; pot: bigint; phase: Phase; me: string | null; money: Money | null; who: (a: string | null) => string; won: bigint; reload: () => void }) {
+  const wallet = useWallet();
+  const opening = BigInt(board.minimums[id]) * ONE;
+  const least = square.holder ? nextBid(square.price) : opening;
+  const [text, setText] = useState(() => String(least / ONE));
+  const [step, setStep] = useState<Step | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  const own = !!me && square.holder === me;
+  const price = parseBid(text, least);
+  const fairNow = fair(id, pot);
+  const fairWhole = (fairNow / ONE) * ONE;
+  const short_ = price !== null ? due(price, own ? square.price : 0n) : 0n;
+  const lacking = money && short_ > money.usdc ? short_ - money.usdc : 0n;
+
+  async function send() {
+    if (!board.address || price === null) return;
+    if (!wallet.account || !wallet.provider) {
+      wallet.setPanel(true);
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (wallet.wrongChain) return void wallet.switchChain().catch(() => {});
+    if (!money) return;
+    setError(null);
+    setDone(false);
+    try {
+      await placeBid({ provider: wallet.provider, account: wallet.account as Address, batch: wallet.walletName === PASSKEY_NAME }, board.address, id, price, short_, money, setStep);
+      setDone(true);
+      countStep("bid");
+    } catch (err) {
+      setError(failureText(err));
+    } finally {
+      setStep(null);
+      reload();
+    }
+  }
+
+  return (
+    <section className="card panel">
+      <div className="row muted small">
+        <span>square #{String(id + 1).padStart(2, "0")}</span>
+        <span>{phase === "bidding" ? "live auction" : phase === "preview" ? "not open yet" : "sold"}</span>
+      </div>
+      <h1>
+        home {homeDigit(id)} : away {awayDigit(id)}
+      </h1>
+      {own && phase === "bidding" && <p className="flag yours">This square is yours.</p>}
+      {outbid && <p className="flag lost">You were outbid on this square. Your money went back to your wallet.</p>}
+      <div className="rows">
+        {phase !== "preview" && (
+          <>
+            <div className="row">
+              <span className="muted">{phase === "bidding" ? "current bid" : "sold for"}</span>
+              <span>{square.holder ? usd(square.price) : phase === "bidding" ? `open at ${usd(opening)}` : "not sold"}</span>
+            </div>
+            <div className="row">
+              <span className="muted">holder</span>
+              <span>{who(square.holder)}</span>
+            </div>
+          </>
+        )}
+        <div className="row">
+          <span className="muted">share of past payouts</span>
+          <span>{pct(SHARES[id])}</span>
+        </div>
+        {phase === "preview" && (
+          <div className="row">
+            <span className="muted">opening bid</span>
+            <span>{usd(opening)}</span>
+          </div>
+        )}
+        {phase !== "preview" && (
+          <div className="row">
+            <span className="muted">fair price at this pot</span>
+            <span className="green">{usd(fairNow)}</span>
+          </div>
+        )}
+        {won > 0n && (
+          <div className="row">
+            <span className="muted">won so far</span>
+            <span className="green">{usd(won)}</span>
+          </div>
+        )}
+      </div>
+
+      {phase === "preview" && <p className="small muted">Bidding opens {whenDate(board.opens)}. Until then each square shows its share of past payouts.</p>}
+
+      {phase === "bidding" && (
+        <>
+          <div className="bid-line">
+            <label htmlFor="bid">your bid</label>
+            <div className="money">
+              <span>$</span>
+              <input id="bid" inputMode="numeric" autoComplete="off" value={text} disabled={!!step} onChange={(e) => setText(e.target.value)} />
+            </div>
+            <button type="button" className="chip" disabled={!!step} onClick={() => setText(String(least / ONE))}>
+              least {usd(least)}
+            </button>
+            {fairWhole > least && (
+              <button type="button" className="chip" disabled={!!step} onClick={() => setText(String(fairWhole / ONE))}>
+                fair {usd(fairWhole)}
+              </button>
+            )}
+          </div>
+          <button type="button" className="btn go" disabled={!!step || price === null || (!!me && !wallet.wrongChain && (!money || lacking > 0n))} onClick={() => void send()}>
+            {step ? STEP_TEXT[step] : !me ? "Connect wallet to bid" : wallet.wrongChain ? `Switch to ${chain.name}` : price === null ? `Bid at least ${usd(least)}` : `${own ? "Raise to" : "Bid"} ${usd(price)}`}
+          </button>
+          <p className="small muted" role="status">
+            {error ? (
+              <span className="error">{error}</span>
+            ) : done ? (
+              "Your bid is in."
+            ) : price === null ? (
+              "Whole dollars only."
+            ) : lacking > 0n ? (
+              <span className="error">This wallet needs {usd(lacking)} more USDC on Base.</span>
+            ) : me && money ? (
+              payText(own ? square.price : 0n, short_)
+            ) : (
+              "Paid at once in USDC. If you are outbid, it goes straight back to your wallet."
+            )}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Where a bid's money comes from, in a sentence. */
+function payText(held: bigint, fromWallet: bigint): string {
+  return `${held > 0n ? "Raising costs the difference: " : "Takes "}${usd(fromWallet)} from your wallet. If you are outbid, it goes straight back to your wallet.`;
+}
+
+function Balance({ money, address, reload }: { money: Money; address: Address; reload: () => void }) {
+  const wallet = useWallet();
+  const [step, setStep] = useState<Step | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  async function take() {
+    if (!wallet.account || !wallet.provider) return;
+    if (wallet.wrongChain) return void wallet.switchChain().catch(() => {});
+    setError(null);
+    try {
+      await withdraw({ provider: wallet.provider, account: wallet.account as Address, batch: false }, address, money.balance, setStep);
+    } catch (err) {
+      setError(failureText(err));
+    } finally {
+      setStep(null);
+      reload();
+    }
+  }
+  return (
+    <section className="card">
+      <div className="row">
+        <span className="muted small">held for you by the board</span>
+        <b>{usd(money.balance)}</b>
+      </div>
+      <p className="small muted">This could not be sent to your wallet. It is yours to take out.</p>
+      <button type="button" className="btn line" disabled={!!step} onClick={() => void take()}>
+        {step ? STEP_TEXT[step] : `Withdraw ${usd(money.balance)}`}
+      </button>
+      {error && (
+        <p className="small error" role="status">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** How to get USDC into the wallet, and what network fees take. The site sells nothing. */
+function Funds({ money }: { money: Money | null }) {
+  const wallet = useWallet();
+  const [copied, setCopied] = useState(false);
+  const [open, setOpen] = useState(false);
+  const account = wallet.account;
+  const passkey = wallet.walletName === PASSKEY_NAME;
+  return (
+    <section className="card funds">
+      <div className="funds-row">
+        <span className="muted small">
+          USDC in your wallet <b className="ink">{account && money ? usd(money.usdc) : "–"}</b>
+        </span>
+        {!account ? (
+          <button type="button" className="btn line mini" onClick={() => { wallet.setPanel(true); window.scrollTo(0, 0); }}>
+            Connect
+          </button>
+        ) : passkey ? (
+          <button type="button" className="btn line mini" onClick={() => openPasskeyBuy()}>
+            Add USDC
+          </button>
+        ) : (
+          <button type="button" className="btn line mini" onClick={() => void navigator.clipboard.writeText(account).then(() => setCopied(true), () => {})}>
+            {copied ? "Copied" : "Copy address"}
+          </button>
+        )}
+        <button type="button" className="info" aria-label="About USDC and network fees" aria-expanded={open} onClick={() => setOpen(!open)}>
+          i
+        </button>
+      </div>
+      {open && (
+        <div className="pop small" role="note">
+          <p>Bids are paid in USDC on {chain.name}.</p>
+          <p>{passkey ? `Add USDC opens Coinbase in a small window: choose ${chain.name} as the network there. Or send USDC on ${chain.name} to your address from any exchange.` : `Buy USDC on ${chain.name} in your wallet, or send it to your address from any exchange. This page updates when it arrives.`}</p>
+          <p>Keep about $1 extra for network fees. The passkey wallet takes them from your USDC, under a cent a bid. MetaMask can too, at about 10 cents a bid. Other wallets may ask for a little ETH on Base.</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Games({ info, state, history, pot, who }: { info: BoardInfo; state: BoardState | null; history: Item[]; pot: bigint; who: (a: string | null) => string }) {
+  const each = pot / BigInt(info.games.length);
+  return (
+    <section className="card">
+      {info.about && <p className="about">{info.about}</p>}
+      <div className="small muted">games · {usd(each)} each at this pot · settled by proof</div>
+      <div className="split" aria-label="Each game pays 10% after the first quarter, 20% at the half, 20% after the third quarter and 50% at the final">
+        {WEIGHTS.map((w, k) => (
+          <div key={k} style={{ flexGrow: w }} className={k === 3 ? "final" : ""}>
+            <span>{PAYOUT_NAMES[k].toLowerCase()}</span>
+            <span>{w}%</span>
+          </div>
+        ))}
+      </div>
+      {info.games.map((g, i) => {
+        const st = state?.games[i]?.state ?? "pending";
+        const settled = history.find((it) => it.kind === "settled" && it.game === i);
+        return (
+          <div key={i} className="game">
+            <div className="row">
+              <span>
+                {g.away} @ {g.home}
+              </span>
+              <span className="muted">{st === "voided" ? "voided: refunded" : st === "settled" ? "final" : whenDate(g.kickoff)}</span>
+            </div>
+            {settled?.kind === "settled" &&
+              [0, 1, 2, 3].map((k) => {
+                const paid = history.find((it) => it.kind === "paid" && it.game === i && it.payout === k);
+                const rolled = history.find((it) => it.kind === "rolled" && it.game === i && it.payout === k);
+                const refund = k === 3 && history.some((it) => it.kind === "paid" && it.game === i && it.payout === 5);
+                return (
+                  <div key={k} className="row small result">
+                    <span className="muted">
+                      {PAYOUT_NAMES[k]} · {g.away} {settled.away[k]}, {g.home} {settled.home[k]}
+                    </span>
+                    <span>
+                      square {pair(settled.squares[k])} ·{" "}
+                      {paid?.kind === "paid" ? `${usd(paid.amount)} to ${who(paid.who)}` : rolled?.kind === "rolled" ? `unsold, ${usd(rolled.amount)} rolls on` : refund ? "unsold, refunded to all" : ""}
+                    </span>
+                  </div>
+                );
+              })}
+          </div>
+        );
+      })}
+      {state && state.carry > 0n && <p className="small green">{usd(state.carry)} is rolling into the next payout.</p>}
+    </section>
+  );
+}
+
+const spot = (id: number): string => `home ${Math.floor(id / 10)} : away ${id % 10}`;
+
+function Feed({ history, who, info, all }: { history: Item[]; who: (a: string | null) => string; info: BoardInfo; all?: boolean }) {
+  const shown = history.filter((it) => it.kind !== "settled" && !(it.kind === "paid" && it.payout === 5));
+  const last = (all ? shown : shown.slice(-10)).reverse();
+  return (
+    <section className={all ? "card feed legal" : "card feed"}>
+      {all ? <h1>Activity</h1> : <div className="small muted">latest</div>}
+      {all && <p className="small muted">{info.name} · every bid, payout and refund, newest first</p>}
+      {last.length === 0 && <p className="small muted">Nothing yet.</p>}
+      {last.map((it) => (
+        <div key={`${it.tx}-${it.index}`} className="small">
+          <a className="muted" href={`${chain.explorer}/tx/${it.tx}`} target="_blank" rel="noreferrer">
+            {it.tx.slice(0, 6)}…{it.tx.slice(-2)}
+          </a>{" "}
+          {it.kind === "bid" && (
+            <>
+              {who(it.who)} → {spot(it.square)} at {usd(it.price)}
+              {it.outbid && it.outbid !== it.who ? `, over ${who(it.outbid)}` : ""}
+            </>
+          )}
+          {it.kind === "paid" && (
+            <>
+              {gameName(info, it.game)} {PAYOUT_NAMES[it.payout]?.toLowerCase()}: {usd(it.amount)} to {who(it.who)} ({spot(it.square)})
+            </>
+          )}
+          {it.kind === "rolled" && (
+            <>
+              {gameName(info, it.game)} {PAYOUT_NAMES[it.payout]?.toLowerCase()}: {spot(it.square)} unsold, {usd(it.amount)} rolls on
+            </>
+          )}
+          {it.kind === "voided" && (
+            <>
+              {gameName(info, it.game)} voided: {usd(it.amount)} refunded
+            </>
+          )}
+        </div>
+      ))}
+      {!all && shown.length > 0 && (
+        <Link to={info.key === current.key ? "/activity" : `/board/${info.key}/activity`} className="small">
+          all activity ({shown.length}) →
+        </Link>
+      )}
+    </section>
+  );
+}

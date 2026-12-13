@@ -1,0 +1,70 @@
+// The board the site shows. Its games and times come from the same config file the contract is deployed from
+// (boards/), so the two can't drift apart; the names of the teams are only here.
+import practice from "../../boards/practice.json";
+import xmas26 from "../../boards/xmas26.json";
+import { deployment } from "./deployment";
+
+export interface GameInfo {
+  home: string;
+  away: string;
+  /** Unix seconds. */
+  kickoff: number;
+}
+
+export interface BoardInfo {
+  key: string;
+  name: string;
+  /** One line on which games the board covers. */
+  about: string;
+  /** When bidding opens and closes, in Unix seconds. */
+  opens: number;
+  closes: number;
+  games: GameInfo[];
+  /** Each square's opening bid in whole dollars, by square number (home digit times ten plus away digit). */
+  minimums: number[];
+  /** The board contract and its first block, or null until it is deployed. */
+  address: `0x${string}` | null;
+  deployBlock: number;
+  /** For a finished board: the block of its last payout, where its history ends. */
+  endBlock: number | null;
+}
+
+// Team names by ESPN team id, for the games on the boards so far.
+const TEAMS: Record<number, string> = { 6: "DAL", 28: "WSH", 2: "BUF", 3: "CHI", 7: "DEN", 9: "GB", 14: "LAR", 21: "PHI", 26: "SEA", 34: "HOU" };
+
+interface BoardFile {
+  name: string;
+  about?: string;
+  biddingOpens: number;
+  biddingCloses: number;
+  games: { espnHome: number; espnAway: number; kickoff: number }[];
+  minimums?: number[];
+}
+
+function make(key: string, file: BoardFile): BoardInfo {
+  const deployed = deployment.boards[key];
+  return {
+    key,
+    name: file.name,
+    about: file.about ?? "",
+    opens: deployed?.opens ?? file.biddingOpens,
+    closes: deployed?.closes ?? file.biddingCloses,
+    games: file.games.map((g, i) => ({ home: TEAMS[g.espnHome] ?? "Home", away: TEAMS[g.espnAway] ?? "Away", kickoff: deployed?.kickoffs?.[i] ?? g.kickoff })),
+    minimums: file.minimums ?? Array<number>(100).fill(1),
+    address: deployed?.board ?? null,
+    deployBlock: deployed?.deployBlock ?? 0,
+    endBlock: deployed?.endBlock ?? null,
+  };
+}
+
+/** Every board, oldest first. The last one is the board the site opens on; the others are its history. */
+export const boards: BoardInfo[] = [make("practice", practice), make("xmas26", xmas26)];
+export const current: BoardInfo = boards[boards.length - 1];
+/** Boards reached only by their own link (/board/<key>), never listed: the practice board. */
+const UNLISTED = new Set(["practice"]);
+export const past: BoardInfo[] = boards.slice(0, -1).filter((b) => !UNLISTED.has(b.key)).reverse();
+export const boardFor = (key: string): BoardInfo | null => boards.find((b) => b.key === key) ?? null;
+
+/** Each game's payouts as parts of its share of the pot: first quarter, half, third quarter, final. */
+export const WEIGHTS = [10, 20, 20, 50] as const;
+export const PAYOUT_NAMES = ["Q1", "Half", "Q3", "Final"] as const;

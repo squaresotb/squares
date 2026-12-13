@@ -1,0 +1,11 @@
+[Unit]
+Description=Squares on the Block: settle finished games
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/squares-runner/proofs
+Environment=PATH=%h/.foundry/bin:/opt/node/bin:/usr/local/bin:/usr/bin:/bin
+# Settings for this machine, such as SQUARES_NTFY_CONF=<file> for phone alerts. Optional.
+EnvironmentFile=-%h/.squares/runner/env
+ExecStart=/usr/bin/env node runner.mjs
+TimeoutStartSec=30min

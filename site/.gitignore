@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.wrangler/
+src/deployments/local.json
