@@ -86,7 +86,10 @@ function TrafficCard({ k }: { k: string }) {
     fetch(`/api/stats?days=${days}`, { headers: { authorization: `Bearer ${k}` } })
       .then(async (res) => {
         if (dead) return;
-        if (res.status === 401) return setError("That key isn't right.");
+        if (res.status === 401) {
+          forget();
+          return setError("That key isn't right. Reload to enter it again.");
+        }
         if (!res.ok) return setError(`The stats could not be read (${res.status}).`);
         setD((await res.json()) as Counts);
       })
@@ -258,9 +261,37 @@ function BoardCard({ board }: { board: BoardInfo }) {
   );
 }
 
-/** The key rides in the address after "#", which browsers never send to a server, so a bookmark opens the page. */
+// The key is kept in this browser once entered, so the page opens without it next time. A wrong key is forgotten.
+const KEPT = "squares.statsKey";
+const kept = (): string => {
+  try {
+    return window.localStorage.getItem(KEPT) ?? "";
+  } catch {
+    return "";
+  }
+};
+const keep = (k: string): void => {
+  try {
+    window.localStorage.setItem(KEPT, k);
+  } catch {
+    // Private windows may refuse: the key then lasts for this visit only.
+  }
+};
+const forget = (): void => {
+  try {
+    window.localStorage.removeItem(KEPT);
+  } catch {
+    // Nothing was kept.
+  }
+};
+
+/** The key can also ride in the address after "#", which browsers never send to a server, so a bookmark opens the page. */
 export function Stats() {
-  const [k, setK] = useState(() => decodeURIComponent(window.location.hash.slice(1)));
+  const [k, setK] = useState(() => {
+    const fromLink = decodeURIComponent(window.location.hash.slice(1));
+    if (fromLink) keep(fromLink);
+    return fromLink || kept();
+  });
   const [text, setText] = useState("");
   if (!k)
     return (
@@ -270,7 +301,7 @@ export function Stats() {
           className="row"
           onSubmit={(e) => {
             e.preventDefault();
-            window.history.replaceState(null, "", `#${encodeURIComponent(text.trim())}`);
+            keep(text.trim());
             setK(text.trim());
           }}
         >
