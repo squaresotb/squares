@@ -9,8 +9,8 @@ export const ONE = 1_000_000n;
 
 export const homeDigit = (id: number): number => Math.floor(id / 10);
 export const awayDigit = (id: number): number => id % 10;
-/** "7-0": home digit, then away digit. */
-export const pair = (id: number): string => `${homeDigit(id)}-${awayDigit(id)}`;
+/** "0-7": away digit, then home digit, the order a game is written in (away @ home). */
+export const pair = (id: number): string => `${awayDigit(id)}-${homeDigit(id)}`;
 
 /** A square's fair price: its share of past payouts times the pot. */
 export const fair = (id: number, pot: bigint): bigint => (pot * BigInt(Math.round(SHARES[id] * 1e6))) / 1_000_000n;

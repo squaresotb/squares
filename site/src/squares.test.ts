@@ -16,9 +16,9 @@ test("fair price is the share of the pot", () => {
   expect(fairText(4_000n)).toBe("<1¢");
 });
 
-test("squares are named home digit first", () => {
-  expect(pair(70)).toBe("7-0");
-  expect(pair(7)).toBe("0-7");
+test("squares are named away digit first", () => {
+  expect(pair(70)).toBe("0-7");
+  expect(pair(7)).toBe("7-0");
   expect(heat(70)).toBe(2);
   expect(heat(22)).toBe(0);
 });

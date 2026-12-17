@@ -64,6 +64,8 @@ p { margin: 0; }
 .cell span, .cell small { display: block; white-space: nowrap; }
 .cell small { font-size: 10px; font-weight: 400; }
 .cell small em { font-style: normal; }
+.cell small b { font-weight: 400; }
+.cell small .short { display: none; }
 .cell.open .fairline { color: var(--green); }
 .cell.open { color: var(--muted); border-style: dashed; border-color: #b9c4d8; font-weight: 400; }
 .cell.heat0 { background: var(--heat0); border-color: #c9d6f2; }
@@ -90,6 +92,16 @@ p { margin: 0; }
 .sw.outbid { background: #fff3ee; border: 1px dashed var(--red); }
 .sw.sold { background: var(--heat0); }
 .sw.open { border-style: dashed; }
+.sw.won { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+.mine { margin-top: 24px; display: flex; flex-direction: column; gap: 6px; }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 28px; }
+.pick { display: flex; flex-direction: column; gap: 1px; width: 100%; padding: 8px 0 2px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 13px; text-align: left; }
+.pick.on { box-shadow: inset 3px 0 0 var(--green); padding-left: 8px; }
+.pick:hover { background: var(--heat0); }
+.pick:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.result b { color: var(--ink); }
+.row.result { flex-direction: column; gap: 0; padding-top: 2px; line-height: 1.35; }
+.result > :last-child { align-self: flex-end; }
 
 .panel { border-color: var(--green); }
 .panel h1 { font-size: 32px; line-height: 1.1; }
@@ -156,7 +168,8 @@ p { margin: 0; }
   .cell { height: 44px; border-radius: 6px; font-size: 11px; }
   .cell small { font-size: 9px; }
   /* No room for the word on a phone: the legend says what the small number is. */
-  .cell small em { display: none; }
+  .cell small em, .cell small .full { display: none; }
+  .cell small .short { display: inline; }
   .wallet-panel { position: fixed; left: 16px; right: 16px; top: 70px; width: auto; }
 }
 
@@ -190,5 +203,6 @@ p { margin: 0; }
   .left .grid-card { flex: 1 1 100%; }
   .side { flex-basis: 100%; }
   .how { order: 3; flex: 1 1 100%; margin-top: 0; }
+  .mine { flex: 1 1 100%; margin-top: 0; }
 }
 .foot .copy { flex-basis: 100%; }

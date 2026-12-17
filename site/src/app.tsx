@@ -215,15 +215,21 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
             <span>
               <i className="sw open" /> open: opening bid
             </span>
+            {won.by.size > 0 && (
+              <span>
+                <i className="sw won" /> won a payout
+              </span>
+            )}
             <span>{phase === "preview" ? "%: share of past payouts · " : ""}small numbers: {phase === "preview" ? "opening bid" : `share of past payouts${pot > 0n ? ", then fair price at this pot" : ""}`} · deeper blue: wins more often</span>
           </div>
         </section>
 
+      {mine.length > 0 && <Mine info={board} mine={mine} history={live.history} pot={pot} phase={phase} next={state?.nextGame ?? 0} total={won.mineTotal} sel={sel} onPick={setSel} />}
       <section className="card how">
           <h2>how it works</h2>
           <ol>
             <li>Connect a wallet and add USDC on Base. The (i) by the wallet button says how.</li>
-            <li>The board is 100 squares: every pair of last digits, home team by away team. There is no random draw. You bid on the pairs you want.</li>
+            <li>The board is 100 squares: every pair of last digits, away team by home team. There is no random draw. You bid on the pairs you want.</li>
             <li>Every bid is public. A first bid is at least the square's opening bid{Math.max(...board.minimums) > 1 ? `, $1 to $${Math.max(...board.minimums)} here` : " of $1"}, and each later bid at least $1 more. If you are outbid, your money goes straight back to your wallet. You can raise your own bid.</li>
             <li>Bidding opens {whenDate(board.opens)} and closes {whenDate(board.closes)}, with no extensions. The last bid on the chain before then wins the square.</li>
             <li>The pot is everything the winning bids paid{board.games.length > 1 && <>, split equally between the {board.games.length} games</>}. Each game pays 10% after the first quarter, 20% at the half, 20% after the third quarter and 50% at the final score, overtime included.</li>
@@ -244,6 +250,20 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
   );
 }
 
+/** Whole dollars, rounded: for where there is no room for cents. */
+const dollars = (units: bigint): string => ((units + 500_000n) / 1_000_000n).toString();
+
+/** A score with its last digit, the one that picks the square, in bold. */
+function Score({ team, points }: { team: string; points: number }) {
+  const text = String(points);
+  return (
+    <>
+      {team} {text.slice(0, -1)}
+      <b>{text.slice(-1)}</b>
+    </>
+  );
+}
+
 const gameName = (info: BoardInfo, i: number): string => (info.games[i] ? `${info.games[i].away} @ ${info.games[i].home}` : "");
 
 function Row({ h, squares, mins, pot, me, sel, phase, won, outbid, onPick }: { h: number; squares: SquareState[]; mins: number[]; pot: bigint; me: string | null; sel: number; phase: Phase; won: Map<number, bigint>; outbid: Set<number>; onPick: (id: number) => void }) {
@@ -257,16 +277,24 @@ function Row({ h, squares, mins, pot, me, sel, phase, won, outbid, onPick }: { h
         const cls = ["cell", `heat${heat(id)}`, preview || s.holder ? "" : "open", me && s.holder === me ? "you" : "", phase === "bidding" && outbid.has(id) ? "outbid" : "", id === sel ? "sel" : "", won.has(id) ? "won" : ""].join(" ");
         const main = preview ? pct(SHARES[id]) : s.holder ? usd(s.price) : phase === "bidding" ? `$${mins[id]}` : "–";
         const lost = phase === "bidding" && outbid.has(id);
-        const sub = preview ? `$${mins[id]}` : lost ? "outbid" : won.has(id) ? `won ${usd(won.get(id)!)}` : pct(SHARES[id]);
+        const sub = preview ? `$${mins[id]}` : lost ? "outbid" : won.has(id) ? "won" : pct(SHARES[id]);
         // Once there is a pot, the fair price sits under the share; a won or outbid square keeps its one line.
         const fairLine = !preview && !lost && !won.has(id) && pot > 0n ? fairText(fair(id, pot)) : "";
         return (
-          <button key={id} type="button" className={cls} aria-pressed={id === sel} aria-label={`Home ${h}, away ${a}: ${s.holder ? usd(s.price) : `open at $${mins[id]}`}${me && s.holder === me ? ", yours" : lost ? ", you were outbid" : ""}`} onClick={() => onPick(id)}>
+          <button key={id} type="button" className={cls} aria-pressed={id === sel} aria-label={`Away ${a}, home ${h}: ${s.holder ? usd(s.price) : `open at $${mins[id]}`}${me && s.holder === me ? ", yours" : lost ? ", you were outbid" : ""}`} onClick={() => onPick(id)}>
             <span>{main}</span>
             {sub && (
               <small>
                 {preview && <em>opens </em>}
-                {sub}
+                {sub === "won" ? (
+                  <>
+                    <em>won </em>
+                    <b className="full">{usd(won.get(id)!)}</b>
+                    <b className="short">${dollars(won.get(id)!)}</b>
+                  </>
+                ) : (
+                  sub
+                )}
               </small>
             )}
             {fairLine && <small className="fairline">{fairLine}</small>}
@@ -323,7 +351,7 @@ function SquarePanel({ board, outbid, id, square, pot, phase, me, money, who, wo
         <span>{phase === "bidding" ? "live auction" : phase === "preview" ? "not open yet" : "sold"}</span>
       </div>
       <h1>
-        home {homeDigit(id)} : away {awayDigit(id)}
+        away {awayDigit(id)} : home {homeDigit(id)}
       </h1>
       {own && phase === "bidding" && <p className="flag yours">This square is yours.</p>}
       {outbid && <p className="flag lost">You were outbid on this square. Your money went back to your wallet.</p>}
@@ -489,6 +517,53 @@ function Funds({ money }: { money: Money | null }) {
   );
 }
 
+/** The connected wallet's squares as a list: what each cost, what the next game needs, and what it has won. */
+function Mine({ info, mine, history, pot, phase, next, total, sel, onPick }: { info: BoardInfo; mine: (SquareState & { id: number })[]; history: Item[]; pot: bigint; phase: Phase; next: number; total: bigint; sel: number; onPick: (id: number) => void }) {
+  const after = phase === "playing" || phase === "done";
+  const game = phase === "playing" ? info.games[next] : undefined;
+  return (
+    <section className="card mine">
+      <div className="row">
+        <span>your squares</span>
+        <span className="small muted">
+          paid {usd(mine.reduce((a, s) => a + s.price, 0n))}
+          {after && <> · won <span className={total > 0n ? "green" : ""}>{usd(total)}</span></>}
+        </span>
+      </div>
+      {game && (
+        <p className="small muted">
+          Next, {game.away} @ {game.home}: each square needs these last digits.
+        </p>
+      )}
+      <div className="picks">
+      {mine.map((s) => {
+        const wins = history.filter((it) => it.kind === "paid" && it.payout < 4 && it.square === s.id);
+        const sum = wins.reduce((a, it) => a + (it.kind === "paid" ? it.amount : 0n), 0n);
+        const h = Math.floor(s.id / 10);
+        const a = s.id % 10;
+        return (
+          <button key={s.id} type="button" className={`pick${s.id === sel ? " on" : ""}`} aria-pressed={s.id === sel} onClick={() => onPick(s.id)}>
+            <span className="row">
+              <span>{game ? <>{game.away} <b>{a}</b>, {game.home} <b>{h}</b></> : <>away <b>{a}</b> : home <b>{h}</b></>}</span>
+              <span>{sum > 0n ? <span className="green">won {usd(sum)}</span> : after ? <span className="muted">no win yet</span> : <span className="muted">fair {usd(fair(s.id, pot))}</span>}</span>
+            </span>
+            <span className="row small muted">
+              <span>paid {usd(s.price)}</span>
+            </span>
+            {wins.map((it, i) => it.kind === "paid" && (
+              <span key={i} className="row small">
+                <span className="muted">{gameName(info, it.game)} {PAYOUT_NAMES[it.payout]}</span>
+                <span className="green">{usd(it.amount)}</span>
+              </span>
+            ))}
+          </button>
+        );
+      })}
+      </div>
+    </section>
+  );
+}
+
 function Games({ info, state, history, pot, who }: { info: BoardInfo; state: BoardState | null; history: Item[]; pot: bigint; who: (a: string | null) => string }) {
   const each = pot / BigInt(info.games.length);
   return (
@@ -522,7 +597,7 @@ function Games({ info, state, history, pot, who }: { info: BoardInfo; state: Boa
                 return (
                   <div key={k} className="row small result">
                     <span className="muted">
-                      {PAYOUT_NAMES[k]} · {g.away} {settled.away[k]}, {g.home} {settled.home[k]}
+                      {PAYOUT_NAMES[k]} · <Score team={g.away} points={settled.away[k]} />, <Score team={g.home} points={settled.home[k]} />
                     </span>
                     <span>
                       square {pair(settled.squares[k])} ·{" "}
@@ -539,7 +614,7 @@ function Games({ info, state, history, pot, who }: { info: BoardInfo; state: Boa
   );
 }
 
-const spot = (id: number): string => `home ${Math.floor(id / 10)} : away ${id % 10}`;
+const spot = (id: number): string => `away ${id % 10} : home ${Math.floor(id / 10)}`;
 
 function Feed({ history, who, info, all }: { history: Item[]; who: (a: string | null) => string; info: BoardInfo; all?: boolean }) {
   const shown = history.filter((it) => it.kind !== "settled" && !(it.kind === "paid" && it.payout === 5));

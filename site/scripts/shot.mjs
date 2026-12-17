@@ -33,7 +33,7 @@ if (process.argv.includes("wallet")) {
   await shot("wallet-panel", 1320, 960);
   await clickText("button.wallet-choice", "Test wallet");
   await new Promise((r) => setTimeout(r, 7000));
-  await page.evaluate(() => document.querySelector('button[aria-label^="Home 0, away 0"]')?.click());
+  await page.evaluate(() => document.querySelector('button[aria-label^="Away 0, home 0"]')?.click());
   await shot("connected", 1320, 960);
   if (process.argv.includes("withdraw")) {
     await clickText("button.line", "Withdraw");
