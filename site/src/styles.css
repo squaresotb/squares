@@ -80,6 +80,8 @@ p { margin: 0; }
 .cell.you::after, .sw.you::after { content: ""; position: absolute; top: 0; right: 0; border-style: solid; border-width: 0 14px 14px 0; border-color: transparent var(--gold) transparent transparent; }
 .cell.outbid { background: #fff3ee; border: 2px dashed var(--red); color: var(--red); }
 .cell.outbid small { font-weight: 600; }
+/* After bidding closes: a square this wallet bid on and lost keeps its sold color, with the outbid outline. */
+.cell.missed { border: 2px dashed var(--red); }
 .cell.won { box-shadow: 0 0 0 2px var(--green); }
 .cell.sel { outline: 3px solid var(--green); outline-offset: 2px; }
 .cell:hover { border-color: var(--ink); }

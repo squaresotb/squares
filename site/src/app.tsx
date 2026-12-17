@@ -274,14 +274,14 @@ function Row({ h, squares, mins, pot, me, sel, phase, won, outbid, onPick }: { h
         const id = h * 10 + a;
         const s = squares[id];
         const preview = phase === "preview";
-        const cls = ["cell", `heat${heat(id)}`, preview || s.holder ? "" : "open", me && s.holder === me ? "you" : "", phase === "bidding" && outbid.has(id) ? "outbid" : "", id === sel ? "sel" : "", won.has(id) ? "won" : ""].join(" ");
+        const cls = ["cell", `heat${heat(id)}`, preview || s.holder ? "" : "open", me && s.holder === me ? "you" : "", outbid.has(id) ? (phase === "bidding" ? "outbid" : "missed") : "", id === sel ? "sel" : "", won.has(id) ? "won" : ""].join(" ");
         const main = preview ? pct(SHARES[id]) : s.holder ? usd(s.price) : phase === "bidding" ? `$${mins[id]}` : "–";
         const lost = phase === "bidding" && outbid.has(id);
         const sub = preview ? `$${mins[id]}` : lost ? "outbid" : won.has(id) ? "won" : pct(SHARES[id]);
         // Once there is a pot, the fair price sits under the share; a won or outbid square keeps its one line.
         const fairLine = !preview && !lost && !won.has(id) && pot > 0n ? fairText(fair(id, pot)) : "";
         return (
-          <button key={id} type="button" className={cls} aria-pressed={id === sel} aria-label={`Away ${a}, home ${h}: ${s.holder ? usd(s.price) : `open at $${mins[id]}`}${me && s.holder === me ? ", yours" : lost ? ", you were outbid" : ""}`} onClick={() => onPick(id)}>
+          <button key={id} type="button" className={cls} aria-pressed={id === sel} aria-label={`Away ${a}, home ${h}: ${s.holder ? usd(s.price) : `open at $${mins[id]}`}${me && s.holder === me ? ", yours" : outbid.has(id) ? ", you were outbid" : ""}`} onClick={() => onPick(id)}>
             <span>{main}</span>
             {sub && (
               <small>
