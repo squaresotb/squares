@@ -203,8 +203,11 @@ p { margin: 0; }
 @media (max-width: 1010px) {
   .left { display: contents; }
   .left .grid-card { flex: 1 1 100%; }
-  .side { flex-basis: 100%; }
-  .how { order: 3; flex: 1 1 100%; margin-top: 0; }
-  .mine { flex: 1 1 100%; margin-top: 0; }
+  /* One column: the board, the square's card (where a bid is made), your squares, the other cards, how it works. */
+  .side { display: contents; }
+  .side > * { order: 3; flex: 1 1 100%; }
+  .side > :first-child { order: 1; }
+  .mine { order: 2; flex: 1 1 100%; margin-top: 0; }
+  .how { order: 4; flex: 1 1 100%; margin-top: 0; }
 }
 .foot .copy { flex-basis: 100%; }
