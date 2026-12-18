@@ -1,8 +1,9 @@
 // Wallet connection. Two kinds of wallet work the same way everywhere on the site:
 // - A wallet the visitor already has (a browser extension or a wallet app's browser). These announce themselves
 //   through EIP-6963; window.ethereum is the fallback for older ones.
-// - A passkey wallet: a Base Account, the smart wallet Coinbase runs at keys.coinbase.com. The visitor signs with a
-//   passkey (Face ID, a fingerprint or the device PIN), the same wallet works on any device and site, and money can be
+// - Coinbase Wallet (called Base Account until late 2026, and "passkey" in this code), the smart wallet Coinbase runs
+//   at keys.coinbase.com. A new visitor makes one with an email and a one-time code and can add a passkey later;
+//   older ones sign in with their passkey. The same wallet works on any device and site, and money can be
 //   added to it from a Coinbase account or a card. Its code loads, and Coinbase is contacted, only when the visitor
 //   chooses it. The site sponsors nothing: every wallet pays its own network fees.
 // The site never holds a key and never sends a transaction for anyone.
@@ -39,7 +40,7 @@ export interface WalletState {
 }
 
 export const PASSKEY = "passkey";
-export const PASSKEY_NAME = "Passkey wallet";
+export const PASSKEY_NAME = "Coinbase Wallet";
 /** Raised when a returning visitor should be asked to connect again. */
 export const TERMS_VERSION = 1;
 // The wallet connected last time and the version it was connected under. Kept in this browser only.
@@ -57,7 +58,9 @@ export function withWallet(list: WalletInfo[], w: WalletInfo): WalletInfo[] {
 export function lastWallet(raw: string | null): string | null {
   try {
     const saved = JSON.parse(raw ?? "null") as { wallet?: unknown; terms?: unknown } | null;
-    return saved && saved.terms === TERMS_VERSION && typeof saved.wallet === "string" ? saved.wallet : null;
+    const name = saved && saved.terms === TERMS_VERSION && typeof saved.wallet === "string" ? saved.wallet : null;
+    // The name this wallet was saved under before it was renamed.
+    return name === "Passkey wallet" ? PASSKEY_NAME : name;
   } catch {
     return null;
   }

@@ -107,8 +107,8 @@ export function WalletButton({ money }: { money: Money | null }) {
                 <>
                   <p className="label">No wallet yet?</p>
                   <button type="button" className="wallet-choice" disabled={!!busy} onClick={() => pick(passkey)}>
-                    <b>{busy === PASSKEY ? "Opening…" : "Passkey wallet"}</b>
-                    <span>Face ID, fingerprint or PIN. A Base Account, run by Coinbase.</span>
+                    <b>{busy === PASSKEY ? "Opening…" : PASSKEY_NAME}</b>
+                    <span>Sign in with an email. No app to install. Run by Coinbase.</span>
                   </button>
                 </>
               )}

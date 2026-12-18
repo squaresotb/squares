@@ -513,7 +513,7 @@ function Funds({ money }: { money: Money | null }) {
         <div className="pop small" role="note">
           <p>Bids are paid in USDC on {chain.name}.</p>
           <p>{passkey ? `Add USDC opens Coinbase in a small window: choose ${chain.name} as the network there. Or send USDC on ${chain.name} to your address from any exchange.` : `Buy USDC on ${chain.name} in your wallet, or send it to your address from any exchange. This page updates when it arrives.`}</p>
-          <p>Keep about $1 extra for network fees. The passkey wallet takes them from your USDC, under a cent a bid. MetaMask can too, at about 10 cents a bid. Other wallets may ask for a little ETH on Base.</p>
+          <p>Keep about $1 extra for network fees. Coinbase Wallet takes them from your USDC, under a cent a bid. MetaMask can too, at about 10 cents a bid. Other wallets may ask for a little ETH on Base.</p>
         </div>
       )}
     </section>
