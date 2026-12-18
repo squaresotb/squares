@@ -12,8 +12,19 @@ export const awayDigit = (id: number): number => id % 10;
 /** "0-7": away digit, then home digit, the order a game is written in (away @ home). */
 export const pair = (id: number): string => `${awayDigit(id)}-${homeDigit(id)}`;
 
-/** A square's fair price: its share of past payouts times the pot. */
-export const fair = (id: number, pot: bigint): bigint => (pot * BigInt(Math.round(SHARES[id] * 1e6))) / 1_000_000n;
+/** The combined share of past payouts of the squares that are sold. */
+export const soldShare = (squares: readonly { holder: string | null }[]): number => squares.reduce((a, s, id) => (s.holder ? a + SHARES[id] : a), 0);
+
+/**
+ * A square's fair price. A payout that lands on an unsold square rolls on to the next one, so the whole pot goes to
+ * the squares that are sold: a sold square's fair price is the pot times its share of past payouts among the sold
+ * squares. For an open square pass `open`, the least bid it takes, and the price is worked out as if it sold at that.
+ */
+export function fair(id: number, pot: bigint, sold: number, open: bigint | null = null): bigint {
+  const share = BigInt(Math.round(SHARES[id] * 1e6));
+  const among = BigInt(Math.round(sold * 1e6)) + (open === null ? 0n : share);
+  return among === 0n ? 0n : ((pot + (open ?? 0n)) * share) / among;
+}
 
 /** How strongly a square is tinted: 2 for the squares that win most, 1 for the middle, 0 for the rest. */
 export const heat = (id: number): 0 | 1 | 2 => (SHARES[id] >= 0.025 ? 2 : SHARES[id] >= 0.01 ? 1 : 0);
