@@ -35,7 +35,7 @@
 ["h2", "", "10. Sanctions screening"],
 ["p", "", "The contract checks each wallet against public on-chain sanctions lists (the Chainalysis sanctions oracle and Circle's USDC blocklist). A listed wallet can't bid or withdraw. A payout or refund due to a listed wallet isn't sent: it's held for that wallet (section 5) until the wallet is no longer listed."],
 ["h2", "", "11. Fair price"],
-["p", "", "The site shows a fair price on each square: the square's share of payouts across past regular-season games, multiplied by the pot at that moment. It is a guide only. It changes as the pot changes, and it promises nothing about any game."],
+["p", "", "The site shows a fair price on each square: the pot at that moment, multiplied by the square's share of payouts across past regular-season games among the squares sold so far (a payout on an unsold square rolls on to the next one). For a square with no bid, the price is worked out as if it sold at its opening bid. It is a guide only. It changes as the pot changes, and it promises nothing about any game."],
 ["h2", "", "12. Rounding"],
 ["p", "", "USDC has six decimal places. Where a split doesn't divide evenly, the remainder, always a fraction of a cent, goes to the final-score payout or to the last sold square in a refund."],
 ["h2", "", "13. The contract decides"],
