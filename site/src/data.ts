@@ -11,6 +11,12 @@ export const client = createPublicClient({
   batch: { multicall: { batchSize: 32_768 } },
 });
 
+// History requests go out one by one, never batched: a node answers a batch of them far more slowly.
+const logs = createPublicClient({
+  chain: base,
+  transport: fallback([deployment.rpc, ...(deployment.rpcFallback ?? [])].map((url) => http(url))),
+});
+
 const NOBODY = "0x0000000000000000000000000000000000000000";
 
 export interface SquareState {
@@ -89,14 +95,30 @@ export type Item = { tx: Hex; block: bigint; index: number } & (
 
 /** Nodes limit how many blocks one history request may cover. */
 const WINDOW = 50_000n;
+/** How many history requests are out at once. A first visit late in a board's week covers a hundred windows. */
+const TOGETHER = 8;
 
 /** The board's events from block `from` to block `to`, oldest first. */
 export async function loadHistory(address: Address, from: bigint, to: bigint): Promise<Item[]> {
   const out: Item[] = [];
-  for (let start = from; start <= to; start += WINDOW) {
-    const end = start + WINDOW - 1n < to ? start + WINDOW - 1n : to;
-    const logs = await client.getContractEvents({ address, abi: boardAbi, fromBlock: start, toBlock: end });
-    for (const l of logs) {
+  const starts: bigint[] = [];
+  for (let start = from; start <= to; start += WINDOW) starts.push(start);
+  let next = 0;
+  const found = (
+    await Promise.all(
+      Array.from({ length: Math.min(TOGETHER, starts.length) }, async () => {
+        const mine = [];
+        while (next < starts.length) {
+          const start = starts[next++];
+          const end = start + WINDOW - 1n < to ? start + WINDOW - 1n : to;
+          mine.push(...(await logs.getContractEvents({ address, abi: boardAbi, fromBlock: start, toBlock: end })));
+        }
+        return mine;
+      }),
+    )
+  ).flat();
+  {
+    for (const l of found) {
       const at = { tx: l.transactionHash, block: l.blockNumber, index: l.logIndex };
       if (l.eventName === "Bid") {
         out.push({ ...at, kind: "bid", square: l.args.square!, who: l.args.bidder!.toLowerCase(), price: l.args.price!, outbid: l.args.outbid === NOBODY ? null : l.args.outbid!.toLowerCase() });

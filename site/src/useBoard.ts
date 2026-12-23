@@ -54,13 +54,15 @@ export function useBoard(board: BoardInfo, account: string | null): Live {
         const [s, m] = await Promise.all([loadBoard(address, board.games.length), account ? loadMoney(account as Address, address) : null]);
         const from = cursor.current === null ? BigInt(board.deployBlock) : cursor.current + 1n;
         const to = board.endBlock !== null && BigInt(board.endBlock) < s.block ? BigInt(board.endBlock) : s.block;
-        const more = from <= to ? await loadHistory(address, from, to) : [];
         if (dead) return;
-        cursor.current = to;
+        // The board goes on screen now; its history, which takes longer on a first visit, follows.
         setState(s);
         setMoney(m);
-        if (more.length) setHistory((h) => [...h, ...more]);
+        const more = from <= to ? await loadHistory(address, from, to) : [];
+        if (dead) return;
         setStale(false);
+        cursor.current = to;
+        if (more.length) setHistory((h) => [...h, ...more]);
       } catch {
         if (!dead) setStale(true);
       } finally {
