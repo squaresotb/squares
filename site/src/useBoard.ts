@@ -92,3 +92,46 @@ export function useNow(): number {
   }, []);
   return now;
 }
+
+/** A game's score while it is played, from the site's own Worker. Unofficial: only a proof settles a game. */
+export interface LiveScore {
+  state: string;
+  detail: string;
+  /** How many of the four payouts are decided. */
+  decided: number;
+  /** Each team's running total at the end of each period so far. */
+  home: number[];
+  away: number[];
+}
+
+/** The score of game `index` of a board, read every minute while `on`; null when there is none to show. */
+export function useLiveScore(board: string, index: number, on: boolean): LiveScore | null {
+  const [score, setScore] = useState<LiveScore | null>(null);
+  useEffect(() => {
+    setScore(null);
+    if (!on) return;
+    let dead = false;
+    const read = async () => {
+      if (document.hidden) return;
+      try {
+        const res = await fetch(`/api/live/${board}/${index}`);
+        if (!res.ok || dead) return;
+        const s = (await res.json()) as LiveScore;
+        setScore(s);
+        // A final score no longer changes.
+        if (s.state === "post") clearInterval(t);
+      } catch {
+        // The last score stays up.
+      }
+    };
+    const t = setInterval(read, 60_000);
+    void read();
+    document.addEventListener("visibilitychange", read);
+    return () => {
+      dead = true;
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", read);
+    };
+  }, [board, index, on]);
+  return score;
+}

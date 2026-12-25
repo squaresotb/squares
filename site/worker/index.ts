@@ -3,10 +3,12 @@
  * - www goes to the bare name.
  * - POST /api/hit: the site's own visit counting, totals only (count.ts).
  * - GET /api/stats: the counts for the private stats page (src/Stats.tsx), with a key.
+ * - GET /api/live/<board>/<game>: a game's score while it is played (live.ts).
  * A daily run closes finished counting periods.
  * Nothing about visitors is logged: an IP address is used only, scrambled, for counting.
  */
 import { countHit, readStats, rollUp } from "./count";
+import { live } from "./live";
 import type { Ctx, D1 } from "./types";
 
 interface Env {
@@ -42,6 +44,7 @@ export default {
       if (!env.DB || !env.STATS_KEY || !sameText(sent, `Bearer ${env.STATS_KEY}`)) return new Response("unauthorized", { status: 401 });
       return Response.json(await readStats(env.DB, Number(url.searchParams.get("days")) || 30), { headers: { "cache-control": "no-store" } });
     }
+    if (path.startsWith("/api/live/") && req.method === "GET") return live(path, url.origin, ctx);
     if (path.startsWith("/api/")) return new Response("Not found", { status: 404 });
     return env.ASSETS.fetch(req);
   },

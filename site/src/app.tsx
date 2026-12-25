@@ -3,7 +3,7 @@ import type { Address } from "viem";
 import { WalletButton } from "./WalletButton";
 import { chain } from "./chain";
 import { Privacy, Rules, Terms } from "./Legal";
-import { PAYOUT_NAMES, WEIGHTS, boardFor, current, past, type BoardInfo } from "./config";
+import { PAYOUT_NAMES, WEIGHTS, boardFor, current, past, type BoardInfo, type GameInfo } from "./config";
 import type { BoardState, Item, Money, SquareState } from "./data";
 import { openPasskeyBuy } from "./fund";
 import { Link, usePath } from "./route";
@@ -11,7 +11,7 @@ import { type Step, failureText, placeBid, withdraw } from "./send";
 import { Stats } from "./Stats";
 import { step as countStep, track } from "./track";
 import { ONE, SHARES, SHARE_GAMES, awayDigit, countdown, fair, fairText, heat, homeDigit, nextBid, soldShare, pair, parseBid, pct, due, usd, whenDate } from "./squares";
-import { type Live, useBoard, useNow } from "./useBoard";
+import { type Live, type LiveScore, useBoard, useLiveScore, useNow } from "./useBoard";
 import { PASSKEY_NAME, WalletProvider, short, useWallet } from "./wallet";
 
 type Phase = "preview" | "bidding" | "playing" | "done";
@@ -243,7 +243,7 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
         <aside className="side">
           <SquarePanel key={`${sel}-${squares[sel].price}-${squares[sel].holder}`} board={board} outbid={phase === "bidding" && outbid.has(sel)} id={sel} square={squares[sel]} pot={pot} share={share} phase={phase} me={me} money={live.money} who={who} won={won.by.get(sel) ?? 0n} reload={live.reload} />
           {me && live.money && live.money.balance > 0n && board.address && <Balance money={live.money} address={board.address} reload={live.reload} />}
-          <Games info={board} state={state} history={live.history} pot={pot} who={who} />
+          <Games info={board} state={state} history={live.history} pot={pot} who={who} now={now} />
           <Feed history={live.history} who={who} info={board} />
         </aside>
       </main>
@@ -567,8 +567,12 @@ function Mine({ info, mine, history, pot, share, phase, next, total, sel, onPick
   );
 }
 
-function Games({ info, state, history, pot, who }: { info: BoardInfo; state: BoardState | null; history: Item[]; pot: bigint; who: (a: string | null) => string }) {
+function Games({ info, state, history, pot, who, now }: { info: BoardInfo; state: BoardState | null; history: Item[]; pot: bigint; who: (a: string | null) => string; now: number }) {
   const each = pot / BigInt(info.games.length);
+  // The game being played: the next one to settle, from its kickoff until it settles or is voided.
+  const next = state && now >= info.closes ? state.nextGame : -1;
+  const playing = next >= 0 && next < info.games.length && now >= info.games[next].kickoff;
+  const score = useLiveScore(info.key, Math.max(next, 0), playing);
   return (
     <section className="card">
       {info.about && <p className="about">{info.about}</p>}
@@ -590,8 +594,9 @@ function Games({ info, state, history, pot, who }: { info: BoardInfo; state: Boa
               <span>
                 {g.away} @ {g.home}
               </span>
-              <span className="muted">{st === "voided" ? "voided: refunded" : st === "settled" ? "final" : whenDate(g.kickoff)}</span>
+              <span className="muted">{st === "voided" ? "voided: refunded" : st === "settled" ? "final" : i === next && score && score.state !== "pre" ? score.detail.toLowerCase() : whenDate(g.kickoff)}</span>
             </div>
+            {i === next && state && score && score.state !== "pre" && !settled && <LiveGame g={g} score={score} state={state} share={gameShare(pot, i, info.games.length)} last={i === info.games.length - 1} who={who} />}
             {settled?.kind === "settled" &&
               [0, 1, 2, 3].map((k) => {
                 const paid = history.find((it) => it.kind === "paid" && it.game === i && it.payout === k);
@@ -614,6 +619,50 @@ function Games({ info, state, history, pot, who }: { info: BoardInfo; state: Boa
       })}
       {state && state.carry > 0n && <p className="small green">{usd(state.carry)} is rolling into the next payout.</p>}
     </section>
+  );
+}
+
+/** Game i's part of the pot, as the contract works it out. */
+const gameShare = (pot: bigint, i: number, n: number): bigint => (pot * BigInt(i + 1)) / BigInt(n) - (pot * BigInt(i)) / BigInt(n);
+
+/** A game in play: the score now, then each decided payout with its square and what a proof of this score would pay. */
+function LiveGame({ g, score, state, share, last, who }: { g: GameInfo; score: LiveScore; state: BoardState; share: bigint; last: boolean; who: (a: string | null) => string }) {
+  const at = score.home.length - 1;
+  const first = share / 10n;
+  const mid = share / 5n;
+  let carry = state.carry;
+  const rows = [];
+  for (let k = 0; k < score.decided; k++) {
+    // The final counts overtime: it is the last total, whatever the period.
+    const p = k === 3 ? at : k;
+    if (score.home[p] === undefined || score.away[p] === undefined) break;
+    const square = (score.home[p] % 10) * 10 + (score.away[p] % 10);
+    const amount = (k === 0 ? first : k < 3 ? mid : share - first - 2n * mid) + carry;
+    const holder = state.squares[square]?.holder ?? null;
+    carry = holder ? 0n : amount;
+    rows.push(
+      <div key={k} className="row small result">
+        <span className="muted">
+          {PAYOUT_NAMES[k]} · <Score team={g.away} points={score.away[p]} />, <Score team={g.home} points={score.home[p]} />
+        </span>
+        <span>
+          square {pair(square)} · {holder ? `${usd(amount)} to ${who(holder)}` : last && k === 3 ? "unsold, refunded to all" : `unsold, ${usd(amount)} rolls on`}
+        </span>
+      </div>,
+    );
+  }
+  return (
+    <>
+      {score.state === "in" && at >= 0 && (
+        <div className="row small">
+          <span>
+            now · <Score team={g.away} points={score.away[at]} />, <Score team={g.home} points={score.home[at]} />
+          </span>
+        </div>
+      )}
+      {rows}
+      {rows.length > 0 && <div className="small muted">Not paid yet: payouts go out once the final score is proven.</div>}
+    </>
   );
 }
 
