@@ -61,13 +61,16 @@ export async function live(path: string, origin: string, ctx: Ctx, bdlKey: strin
   const g = BOARDS[board]?.games[Number(index)];
   if (!g || !bdlKey || !/^[0-9]$/.test(index)) return new Response("Not found", { status: 404 });
   const key = `${origin}/api/live/${board}/${index}`;
+  // The kept copy carries how long it is good for; what goes to the browser is never stored there, since the zone
+  // would otherwise have browsers hold on to it for hours.
+  const send = (body: string): Response => new Response(body, { headers: { "content-type": "application/json", "cache-control": "no-store" } });
   const kept = await caches.default.match(key);
-  if (kept) return kept;
+  if (kept) return send(await kept.text());
   try {
     const score = await read(g, bdlKey);
-    const res = Response.json(score, { headers: { "cache-control": `public, max-age=${score.state === "post" ? KEEP_FINAL : KEEP}` } });
-    ctx.waitUntil(caches.default.put(key, res.clone()));
-    return res;
+    const body = JSON.stringify(score);
+    ctx.waitUntil(caches.default.put(key, new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${score.state === "post" ? KEEP_FINAL : KEEP}` } })));
+    return send(body);
   } catch (e) {
     console.error("live score", String(e));
     return new Response("unavailable", { status: 502, headers: { "cache-control": "no-store" } });

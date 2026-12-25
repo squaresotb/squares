@@ -114,7 +114,7 @@ export function useLiveScore(board: string, index: number, on: boolean): LiveSco
     const read = async () => {
       if (document.hidden) return;
       try {
-        const res = await fetch(`/api/live/${board}/${index}`);
+        const res = await fetch(`/api/live/${board}/${index}`, { cache: "no-store" });
         if (!res.ok || dead) return;
         const s = (await res.json()) as LiveScore;
         setScore(s);
