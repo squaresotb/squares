@@ -11,11 +11,14 @@ export const client = createPublicClient({
   batch: { multicall: { batchSize: 32_768 } },
 });
 
-// History requests go out one by one, never batched: a node answers a batch of them far more slowly.
-const logs = createPublicClient({
-  chain: base,
-  transport: fallback([deployment.rpc, ...(deployment.rpcFallback ?? [])].map((url) => http(url))),
-});
+// The nodes that serve history, in the order they are tried. Their requests go out one by one, never batched: a node
+// answers a batch of them far more slowly.
+const sources = (deployment.history ?? [{ rpc: deployment.rpc, window: 50_000 }]).map((s) => ({
+  window: BigInt(s.window),
+  // How many requests are out at once. A first visit late in a board's week covers a hundred windows or more.
+  together: s.together ?? 8,
+  client: createPublicClient({ chain: base, transport: http(s.rpc) }),
+}));
 
 const NOBODY = "0x0000000000000000000000000000000000000000";
 
@@ -93,30 +96,40 @@ export type Item = { tx: Hex; block: bigint; index: number } & (
   | { kind: "voided"; game: number; amount: bigint }
 );
 
-/** Nodes limit how many blocks one history request may cover. */
-const WINDOW = 50_000n;
-/** How many history requests are out at once. A first visit late in a board's week covers a hundred windows. */
-const TOGETHER = 8;
 
-/** The board's events from block `from` to block `to`, oldest first. */
+/** The board's raw events from one node, in windows of the size it takes. */
+async function readEvents({ client: node, window, together }: (typeof sources)[number], address: Address, from: bigint, to: bigint) {
+  const starts: bigint[] = [];
+  for (let start = from; start <= to; start += window) starts.push(start);
+  let next = 0;
+  const parts = await Promise.all(
+    Array.from({ length: Math.min(together, starts.length) }, async () => {
+      const mine = [];
+      while (next < starts.length) {
+        const start = starts[next++];
+        const end = start + window - 1n < to ? start + window - 1n : to;
+        mine.push(...(await node.getContractEvents({ address, abi: boardAbi, fromBlock: start, toBlock: end })));
+      }
+      return mine;
+    }),
+  );
+  return parts.flat();
+}
+
+/** The board's events from block `from` to block `to`, oldest first. If a node fails, the next one is asked for all of it. */
 export async function loadHistory(address: Address, from: bigint, to: bigint): Promise<Item[]> {
   const out: Item[] = [];
-  const starts: bigint[] = [];
-  for (let start = from; start <= to; start += WINDOW) starts.push(start);
-  let next = 0;
-  const found = (
-    await Promise.all(
-      Array.from({ length: Math.min(TOGETHER, starts.length) }, async () => {
-        const mine = [];
-        while (next < starts.length) {
-          const start = starts[next++];
-          const end = start + WINDOW - 1n < to ? start + WINDOW - 1n : to;
-          mine.push(...(await logs.getContractEvents({ address, abi: boardAbi, fromBlock: start, toBlock: end })));
-        }
-        return mine;
-      }),
-    )
-  ).flat();
+  let found: Awaited<ReturnType<typeof readEvents>> | null = null;
+  let failure: unknown;
+  for (const source of sources) {
+    try {
+      found = await readEvents(source, address, from, to);
+      break;
+    } catch (e) {
+      failure = e;
+    }
+  }
+  if (!found) throw failure;
   {
     for (const l of found) {
       const at = { tx: l.transactionHash, block: l.blockNumber, index: l.logIndex };

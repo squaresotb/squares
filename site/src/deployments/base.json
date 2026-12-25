@@ -4,6 +4,10 @@
     "https://base.drpc.org",
     "https://mainnet.base.org"
   ],
+  "history": [
+    { "rpc": "https://base-rpc.publicnode.com", "window": 50000 },
+    { "rpc": "https://gateway.tenderly.co/public/base", "window": 10000, "together": 3 }
+  ],
   "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
   "boards": {
     "practice": {

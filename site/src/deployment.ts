@@ -21,6 +21,12 @@ export interface Deployment {
   rpc: string;
   /** Other nodes, tried in order when the first one fails. */
   rpcFallback?: string[];
+  /**
+   * Nodes that can serve the bid history, tried in order, each with the most blocks it takes in one request. Few free
+   * nodes serve history in useful sizes, so these are listed apart. `together` is how many requests the node takes at
+   * once before it starts refusing them (8 if not given). Without the list, `rpc` is asked 50,000 blocks at a time.
+   */
+  history?: { rpc: string; window: number; together?: number }[];
   usdc: Address;
   /** Deployed boards by the name of their config file in boards/ (such as "xmas26"). */
   boards: Record<string, BoardAddress>;
