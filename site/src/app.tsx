@@ -129,6 +129,13 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
     }
     return { by, mineTotal };
   }, [live.history, me]);
+  // The game being played: the next one to settle, from its kickoff until it settles or is voided.
+  const next = state && now >= board.closes && state.nextGame < board.games.length && now >= board.games[state.nextGame].kickoff ? state.nextGame : -1;
+  const score = useLiveScore(board.key, Math.max(next, 0), next >= 0);
+  const pending = useMemo(
+    () => (state && score && next >= 0 && score.state !== "pre" ? pendingPayouts(score, state, next, board.games.length) : []),
+    [state, score, next, board.games.length],
+  );
   // Squares this wallet bid on and no longer holds.
   const outbid = useMemo(() => {
     const out = new Set<number>();
@@ -225,7 +232,7 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
           </div>
         </section>
 
-      {mine.length > 0 && <Mine info={board} mine={mine} history={live.history} pot={pot} share={share} phase={phase} next={state?.nextGame ?? 0} total={won.mineTotal} sel={sel} onPick={setSel} />}
+      {mine.length > 0 && <Mine info={board} mine={mine} history={live.history} pending={pending} pot={pot} share={share} phase={phase} next={state?.nextGame ?? 0} total={won.mineTotal} sel={sel} onPick={setSel} />}
       <section className="card how">
           <h2>how it works</h2>
           <ol>
@@ -243,7 +250,7 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
         <aside className="side">
           <SquarePanel key={`${sel}-${squares[sel].price}-${squares[sel].holder}`} board={board} outbid={phase === "bidding" && outbid.has(sel)} id={sel} square={squares[sel]} pot={pot} share={share} phase={phase} me={me} money={live.money} who={who} won={won.by.get(sel) ?? 0n} reload={live.reload} />
           {me && live.money && live.money.balance > 0n && board.address && <Balance money={live.money} address={board.address} reload={live.reload} />}
-          <Games info={board} state={state} history={live.history} pot={pot} who={who} now={now} />
+          <Games info={board} state={state} history={live.history} pot={pot} who={who} live={next >= 0 && score && score.state !== "pre" ? { game: next, score, pending } : null} />
           <Feed history={live.history} who={who} info={board} />
         </aside>
       </main>
@@ -521,9 +528,11 @@ function Funds({ money }: { money: Money | null }) {
 }
 
 /** The connected wallet's squares as a list: what each cost, what the next game needs, and what it has won. */
-function Mine({ info, mine, history, pot, share, phase, next, total, sel, onPick }: { info: BoardInfo; mine: (SquareState & { id: number })[]; history: Item[]; pot: bigint; share: number; phase: Phase; next: number; total: bigint; sel: number; onPick: (id: number) => void }) {
+function Mine({ info, mine, history, pending, pot, share, phase, next, total, sel, onPick }: { info: BoardInfo; mine: (SquareState & { id: number })[]; history: Item[]; pending: Pending[]; pot: bigint; share: number; phase: Phase; next: number; total: bigint; sel: number; onPick: (id: number) => void }) {
   const after = phase === "playing" || phase === "done";
   const game = phase === "playing" ? info.games[next] : undefined;
+  const mineIds = new Set(mine.map((s) => s.id));
+  const waiting = pending.reduce((a, p) => (p.holder && mineIds.has(p.square) ? a + p.amount : a), 0n);
   return (
     <section className="card mine">
       <div className="row">
@@ -531,6 +540,7 @@ function Mine({ info, mine, history, pot, share, phase, next, total, sel, onPick
         <span className="small muted">
           paid {usd(mine.reduce((a, s) => a + s.price, 0n))}
           {after && <> · won <span className={total > 0n ? "green" : ""}>{usd(total)}</span></>}
+          {waiting > 0n && <> · <span className="green">{usd(waiting)}</span> to come</>}
         </span>
       </div>
       {game && (
@@ -542,13 +552,16 @@ function Mine({ info, mine, history, pot, share, phase, next, total, sel, onPick
       {mine.map((s) => {
         const wins = history.filter((it) => it.kind === "paid" && it.payout < 4 && it.square === s.id);
         const sum = wins.reduce((a, it) => a + (it.kind === "paid" ? it.amount : 0n), 0n);
+        // Payouts the game in play has decided for this square, not yet proven or paid.
+        const soon = pending.filter((p) => p.holder && p.square === s.id);
+        const coming = soon.reduce((a, p) => a + p.amount, 0n);
         const h = Math.floor(s.id / 10);
         const a = s.id % 10;
         return (
           <button key={s.id} type="button" className={`pick${s.id === sel ? " on" : ""}`} aria-pressed={s.id === sel} onClick={() => onPick(s.id)}>
             <span className="row">
               <span>{game ? <>{game.away} <b>{a}</b>, {game.home} <b>{h}</b></> : <>away <b>{a}</b> : home <b>{h}</b></>}</span>
-              <span>{sum > 0n ? <span className="green">won {usd(sum)}</span> : after ? <span className="muted">no win yet</span> : <span className="muted">fair {usd(fair(s.id, pot, share))}</span>}</span>
+              <span>{sum > 0n ? <span className="green">won {usd(sum)}</span> : coming > 0n ? <span className="green">{usd(coming)} to come</span> : after ? <span className="muted">no win yet</span> : <span className="muted">fair {usd(fair(s.id, pot, share))}</span>}</span>
             </span>
             <span className="row small muted">
               <span>paid {usd(s.price)}</span>
@@ -559,6 +572,12 @@ function Mine({ info, mine, history, pot, share, phase, next, total, sel, onPick
                 <span className="green">{usd(it.amount)}</span>
               </span>
             ))}
+            {soon.map((p) => (
+              <span key={p.payout} className="row small">
+                <span className="muted">{gameName(info, p.game)} {PAYOUT_NAMES[p.payout]} · once proven</span>
+                <span className="green">{usd(p.amount)}</span>
+              </span>
+            ))}
           </button>
         );
       })}
@@ -567,12 +586,8 @@ function Mine({ info, mine, history, pot, share, phase, next, total, sel, onPick
   );
 }
 
-function Games({ info, state, history, pot, who, now }: { info: BoardInfo; state: BoardState | null; history: Item[]; pot: bigint; who: (a: string | null) => string; now: number }) {
+function Games({ info, state, history, pot, who, live }: { info: BoardInfo; state: BoardState | null; history: Item[]; pot: bigint; who: (a: string | null) => string; live: { game: number; score: LiveScore; pending: Pending[] } | null }) {
   const each = pot / BigInt(info.games.length);
-  // The game being played: the next one to settle, from its kickoff until it settles or is voided.
-  const next = state && now >= info.closes ? state.nextGame : -1;
-  const playing = next >= 0 && next < info.games.length && now >= info.games[next].kickoff;
-  const score = useLiveScore(info.key, Math.max(next, 0), playing);
   return (
     <section className="card">
       {info.about && <p className="about">{info.about}</p>}
@@ -594,9 +609,9 @@ function Games({ info, state, history, pot, who, now }: { info: BoardInfo; state
               <span>
                 {g.away} @ {g.home}
               </span>
-              <span className="muted">{st === "voided" ? "voided: refunded" : st === "settled" ? "final" : i === next && score && score.state !== "pre" ? score.detail.toLowerCase() : whenDate(g.kickoff)}</span>
+              <span className="muted">{st === "voided" ? "voided: refunded" : st === "settled" ? "final" : live?.game === i ? live.score.detail.toLowerCase() : whenDate(g.kickoff)}</span>
             </div>
-            {i === next && state && score && score.state !== "pre" && !settled && <LiveGame g={g} score={score} state={state} share={gameShare(pot, i, info.games.length)} last={i === info.games.length - 1} who={who} />}
+            {live?.game === i && !settled && <LiveGame g={g} score={live.score} pending={live.pending} last={i === info.games.length - 1} who={who} />}
             {settled?.kind === "settled" &&
               [0, 1, 2, 3].map((k) => {
                 const paid = history.find((it) => it.kind === "paid" && it.game === i && it.payout === k);
@@ -625,13 +640,25 @@ function Games({ info, state, history, pot, who, now }: { info: BoardInfo; state
 /** Game i's part of the pot, as the contract works it out. */
 const gameShare = (pot: bigint, i: number, n: number): bigint => (pot * BigInt(i + 1)) / BigInt(n) - (pot * BigInt(i)) / BigInt(n);
 
-/** A game in play: the score now, then each decided payout with its square and what a proof of this score would pay. */
-function LiveGame({ g, score, state, share, last, who }: { g: GameInfo; score: LiveScore; state: BoardState; share: bigint; last: boolean; who: (a: string | null) => string }) {
-  const at = score.home.length - 1;
+/** A payout the game in play has decided, as a proof of the score so far would pay it. Unofficial until then. */
+interface Pending {
+  game: number;
+  payout: number;
+  square: number;
+  /** Null when the square is unsold: the amount rolls on (or, for the board's last payout, is refunded to all). */
+  holder: string | null;
+  amount: bigint;
+  home: number;
+  away: number;
+}
+
+function pendingPayouts(score: LiveScore, state: BoardState, game: number, games: number): Pending[] {
+  const share = gameShare(state.pot, game, games);
   const first = share / 10n;
   const mid = share / 5n;
+  const at = score.home.length - 1;
   let carry = state.carry;
-  const rows = [];
+  const out: Pending[] = [];
   for (let k = 0; k < score.decided; k++) {
     // The final counts overtime: it is the last total, whatever the period.
     const p = k === 3 ? at : k;
@@ -640,17 +667,14 @@ function LiveGame({ g, score, state, share, last, who }: { g: GameInfo; score: L
     const amount = (k === 0 ? first : k < 3 ? mid : share - first - 2n * mid) + carry;
     const holder = state.squares[square]?.holder ?? null;
     carry = holder ? 0n : amount;
-    rows.push(
-      <div key={k} className="row small result">
-        <span className="muted">
-          {PAYOUT_NAMES[k]} · <Score team={g.away} points={score.away[p]} />, <Score team={g.home} points={score.home[p]} />
-        </span>
-        <span>
-          square {pair(square)} · {holder ? `${usd(amount)} to ${who(holder)}` : last && k === 3 ? "unsold, refunded to all" : `unsold, ${usd(amount)} rolls on`}
-        </span>
-      </div>,
-    );
+    out.push({ game, payout: k, square, holder, amount, home: score.home[p], away: score.away[p] });
   }
+  return out;
+}
+
+/** A game in play: the score now, then each decided payout with its square and what a proof of this score would pay. */
+function LiveGame({ g, score, pending, last, who }: { g: GameInfo; score: LiveScore; pending: Pending[]; last: boolean; who: (a: string | null) => string }) {
+  const at = score.home.length - 1;
   return (
     <>
       {score.state === "in" && at >= 0 && (
@@ -660,8 +684,17 @@ function LiveGame({ g, score, state, share, last, who }: { g: GameInfo; score: L
           </span>
         </div>
       )}
-      {rows}
-      {rows.length > 0 && <div className="small muted">Not paid yet: payouts go out once the final score is proven.</div>}
+      {pending.map((p) => (
+        <div key={p.payout} className="row small result">
+          <span className="muted">
+            {PAYOUT_NAMES[p.payout]} · <Score team={g.away} points={p.away} />, <Score team={g.home} points={p.home} />
+          </span>
+          <span>
+            square {pair(p.square)} · {p.holder ? `${usd(p.amount)} to ${who(p.holder)}` : last && p.payout === 3 ? "unsold, refunded to all" : `unsold, ${usd(p.amount)} rolls on`}
+          </span>
+        </div>
+      ))}
+      {pending.length > 0 && <div className="small muted">Not paid yet: payouts go out once the final score is proven.</div>}
     </>
   );
 }
