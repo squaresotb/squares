@@ -1,13 +1,15 @@
-// A game's score while it is played, for the games card: /api/live/<board>/<game>. Read from the same ESPN pages a
-// settlement is proven from, by the Worker, so a visitor's browser never contacts ESPN. Unofficial: only a proof pays.
+// A game's score while it is played, for the games card: /api/live/<board>/<game>. Read from BALLDONTLIE, one of the
+// two sources a settlement is proven from, by the Worker with the project's key (wrangler secret put BDL_KEY), so a
+// visitor's browser never contacts it. ESPN, the other source, refuses requests from Cloudflare. Unofficial: only a
+// proof pays.
 import practice from "../../boards/practice.json";
 import xmas26 from "../../boards/xmas26.json";
 import type { Ctx } from "./types";
 
-type Game = { espnEvent: number; espnHome: number; espnAway: number; kickoff: number };
+type Game = { bdlGame: number; kickoff: number };
 const BOARDS: Record<string, { games: Game[] }> = { practice, xmas26 };
 
-/** How long one answer is reused, in seconds. Every visitor in that time shares a single read of ESPN. */
+/** How long one answer is reused, in seconds. Every visitor in that time shares a single read. */
 const KEEP = 60;
 /** A final score no longer changes. */
 const KEEP_FINAL = 3_600;
@@ -15,7 +17,7 @@ const KEEP_FINAL = 3_600;
 export interface LiveScore {
   /** "pre" before kickoff, "in" while it is played, "post" once it is final. */
   state: string;
-  /** Where the game is, as ESPN words it: "14:12 - 4th Quarter", "Halftime", "Final". */
+  /** Where the game is, as the source words it: "0:46 - 4th", "Halftime", "Final". */
   detail: string;
   /** How many of the four payouts are decided: the first quarter, the half, the third quarter, the final. */
   decided: number;
@@ -26,43 +28,48 @@ export interface LiveScore {
 
 declare const caches: { default: { match: (key: string) => Promise<Response | undefined>; put: (key: string, res: Response) => Promise<void> } };
 
-const page = async (event: number, tail: string): Promise<any> => {
-  const res = await fetch(`https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/${event}/competitions/${event}/${tail}`, {
-    headers: { accept: "application/json" },
-  });
-  if (!res.ok) throw new Error(`ESPN ${res.status}`);
-  return res.json();
-};
+const QUARTERS = ["q1", "q2", "q3", "q4", "ot"] as const;
 
-const totals = (lines: any): number[] => {
-  let sum = 0;
-  return (lines.items as { value: number }[]).map((it) => (sum += Math.round(it.value)));
-};
-
-async function read(g: Game): Promise<LiveScore> {
-  const [status, home, away] = await Promise.all([page(g.espnEvent, "status"), page(g.espnEvent, `competitors/${g.espnHome}/linescores`), page(g.espnEvent, `competitors/${g.espnAway}/linescores`)]);
-  const state = String(status.type?.state ?? "pre");
-  const period = Number(status.period ?? 0);
+async function read(g: Game, key: string): Promise<LiveScore> {
+  const res = await fetch(`https://api.balldontlie.io/nfl/v1/games/${g.bdlGame}`, { headers: { accept: "application/json", authorization: key } });
+  if (!res.ok) throw new Error(`source ${res.status}`);
+  const d = ((await res.json()) as { data: Record<string, unknown> }).data;
+  const detail = String(d.status ?? "");
+  const state = d.status_state === "final" ? "post" : d.status_state === "in_progress" ? "in" : "pre";
+  // The period is read from the status text ("0:46 - 4th", "End of 1st", "Halftime"): a scoreless quarter is written
+  // as null, so the quarters themselves don't say how far the game is.
+  const half = /half/i.test(detail);
+  const period = half ? 2 : /OT|overtime/i.test(detail) ? 5 : Number(/([1-4])(?:st|nd|rd|th)/.exec(detail)?.[1] ?? 0);
   // A period is over once the next has begun, or at the break after it. The final waits for the game to be final,
   // since a tie after four quarters goes to overtime.
-  const atBreak = status.type?.name === "STATUS_END_PERIOD" || status.type?.name === "STATUS_HALFTIME";
+  const atBreak = half || /^end/i.test(detail);
   const decided = state === "post" ? 4 : state === "in" ? Math.max(0, Math.min(3, atBreak ? period : period - 1)) : 0;
-  return { state, detail: String(status.type?.detail ?? ""), decided, home: state === "pre" ? [] : totals(home), away: state === "pre" ? [] : totals(away) };
+  const totals = (side: string): number[] => {
+    if (state === "pre") return [];
+    const shown = state === "post" ? (d.home_team_ot == null && d.visitor_team_ot == null ? 4 : 5) : Math.max(1, period);
+    let sum = 0;
+    const out = QUARTERS.slice(0, shown).map((q) => (sum += Number(d[`${side}_${q}`] ?? 0)));
+    // The total is the score now, whatever the quarters add up to.
+    if (typeof d[`${side}_score`] === "number") out[out.length - 1] = d[`${side}_score`] as number;
+    return out;
+  };
+  return { state, detail, decided, home: totals("home_team"), away: totals("visitor_team") };
 }
 
-export async function live(path: string, origin: string, ctx: Ctx): Promise<Response> {
+export async function live(path: string, origin: string, ctx: Ctx, bdlKey: string | undefined): Promise<Response> {
   const [, , , board, index] = path.split("/");
   const g = BOARDS[board]?.games[Number(index)];
-  if (!g || !/^[0-9]$/.test(index)) return new Response("Not found", { status: 404 });
+  if (!g || !bdlKey || !/^[0-9]$/.test(index)) return new Response("Not found", { status: 404 });
   const key = `${origin}/api/live/${board}/${index}`;
   const kept = await caches.default.match(key);
   if (kept) return kept;
   try {
-    const score = await read(g);
+    const score = await read(g, bdlKey);
     const res = Response.json(score, { headers: { "cache-control": `public, max-age=${score.state === "post" ? KEEP_FINAL : KEEP}` } });
     ctx.waitUntil(caches.default.put(key, res.clone()));
     return res;
-  } catch {
+  } catch (e) {
+    console.error("live score", String(e));
     return new Response("unavailable", { status: 502, headers: { "cache-control": "no-store" } });
   }
 }

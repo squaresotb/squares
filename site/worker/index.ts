@@ -16,6 +16,8 @@ interface Env {
   DB?: D1;
   /** key for /api/stats (wrangler secret put STATS_KEY; .dev.vars locally) */
   STATS_KEY?: string;
+  /** BALLDONTLIE key for live scores (wrangler secret put BDL_KEY) */
+  BDL_KEY?: string;
 }
 
 function sameText(a: string, b: string): boolean {
@@ -44,7 +46,7 @@ export default {
       if (!env.DB || !env.STATS_KEY || !sameText(sent, `Bearer ${env.STATS_KEY}`)) return new Response("unauthorized", { status: 401 });
       return Response.json(await readStats(env.DB, Number(url.searchParams.get("days")) || 30), { headers: { "cache-control": "no-store" } });
     }
-    if (path.startsWith("/api/live/") && req.method === "GET") return live(path, url.origin, ctx);
+    if (path.startsWith("/api/live/") && req.method === "GET") return live(path, url.origin, ctx, env.BDL_KEY);
     if (path.startsWith("/api/")) return new Response("Not found", { status: 404 });
     return env.ASSETS.fetch(req);
   },
