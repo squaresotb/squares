@@ -3,7 +3,7 @@ import type { Address } from "viem";
 import { WalletButton } from "./WalletButton";
 import { chain } from "./chain";
 import { Privacy, Rules, Terms } from "./Legal";
-import { PAYOUT_NAMES, WEIGHTS, boardFor, current, past, type BoardInfo, type GameInfo } from "./config";
+import { NO_BOARD, PAYOUT_NAMES, WEIGHTS, between, boardFor, current, past, type BoardInfo, type GameInfo } from "./config";
 import type { BoardState, Item, Money, SquareState } from "./data";
 import { openPasskeyBuy } from "./fund";
 import { Link, usePath } from "./route";
@@ -45,15 +45,17 @@ function Shell() {
   const named = path.match(/^\/board\/([a-z0-9]+)(\/activity)?$/);
   const me = wallet.account?.toLowerCase() ?? null;
   const activity = path === "/activity" || Boolean(named?.[2]);
-  const board = (named && boardFor(named[1])) || current;
+  const board = (named && boardFor(named[1])) || (between ? NO_BOARD : current);
+  // Between boards the home page lists the finished ones.
+  const idle = between && board === NO_BOARD;
   const live = useBoard(board, wallet.account);
   // The site's own visit counting: the kind of page, never which board or wallet (track.ts).
-  const counted = path === "/stats" ? null : path === "/rules" || path === "/terms" || path === "/privacy" || path === "/history" || path === "/shares" ? path.slice(1) : activity ? "activity" : "board";
+  const counted = path === "/stats" ? null : path === "/rules" || path === "/terms" || path === "/privacy" || path === "/history" || path === "/shares" ? path.slice(1) : idle ? "history" : activity ? "activity" : "board";
   useEffect(() => {
     if (counted) track(counted);
   }, [counted]);
   const page =
-    path === "/stats" ? <Stats /> : path === "/rules" ? <Rules /> : path === "/terms" ? <Terms /> : path === "/privacy" ? <Privacy /> : path === "/history" ? <History /> : path === "/shares" ? <Shares /> : activity ? <Feed all history={live.history} who={(a) => (a === null ? "nobody yet" : a === me ? "you" : short(a))} info={board} /> : <BoardPage key={board.key} board={board} live={live} />;
+    path === "/stats" ? <Stats /> : path === "/rules" ? <Rules /> : path === "/terms" ? <Terms /> : path === "/privacy" ? <Privacy /> : path === "/history" || idle ? <History /> : path === "/shares" ? <Shares /> : activity ? <Feed all history={live.history} who={(a) => (a === null ? "nobody yet" : a === me ? "you" : short(a))} info={board} /> : <BoardPage key={board.key} board={board} live={live} />;
   return (
     <div className="page">
       <header className="top">
@@ -77,8 +79,8 @@ function Shell() {
       </header>
       {page}
       <footer className="foot">
-        <Link to="/">Board</Link>
-        <Link to="/activity">Activity</Link>
+        {!between && <Link to="/">Board</Link>}
+        {!between && <Link to="/activity">Activity</Link>}
         <Link to="/rules">Rules</Link>
         <Link to="/history">Past boards</Link>
         <Link to="/terms">Terms</Link>
@@ -133,7 +135,9 @@ function History() {
   return (
     <section className="card legal">
       <h1>Past boards</h1>
+      {between && <p>No board is open right now. The next one will appear here when it is announced.</p>}
       {past.length === 0 && <p>{current.name} is the first board. Each finished board will be listed here with its squares, every bid, the results and the payouts, read from the blockchain.</p>}
+      {past.length > 0 && <p>Each finished board keeps its squares, every bid, the results and the payouts, read from the blockchain.</p>}
       <ul>
         {past.map((b) => (
           <li key={b.key}>
@@ -761,7 +765,7 @@ function Feed({ history, who, info, all }: { history: Item[]; who: (a: string | 
         </div>
       ))}
       {!all && shown.length > 0 && (
-        <Link to={info.key === current.key ? "/activity" : `/board/${info.key}/activity`} className="small">
+        <Link to={!between && info.key === current.key ? "/activity" : `/board/${info.key}/activity`} className="small">
           all activity ({shown.length}) →
         </Link>
       )}

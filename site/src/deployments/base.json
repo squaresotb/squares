@@ -16,7 +16,8 @@
     },
     "xmas26": {
       "board": "0x7C2750c2E74CA1e8beB238d88D21696d2522f35d",
-      "deployBlock": 70025608
+      "deployBlock": 70025608,
+      "endBlock": 75343758
     }
   }
 }
