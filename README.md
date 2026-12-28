@@ -67,6 +67,14 @@ To try it against a board on a private copy of Base (nothing leaves this machine
     npm run local -- 3600 seed                            # deploy a board that closes in an hour, with some bids
     npm run dev -- --mode localchain                      # the site, with a test wallet to connect
 
+A new board starts from its config file. Once ESPN shows the games' teams and kickoff times:
+
+    cd proofs && node new-board.mjs wc27 "Wild Card 2027" --opens 2027-01-12T01:00:00Z --closes 2027-01-16T21:00:00Z \
+      <ESPN event> <ESPN event> ...
+
+It looks each game up at both sources and writes `boards/<key>.json`, with the opening bids of an earlier board. Then
+add the lines it prints to `proofs/games.mjs`, and the board to `site/src/config.ts` and `site/worker/live.ts`.
+
 After a real deployment, add the board to `site/src/deployments/base.json` under `boards`, keyed by its config's
 name: `"xmas26": { "board": "0x…", "deployBlock": 123 }`. Until then the site shows each square's share of past
 payouts and no bidding. `python3 model/shares.py` rebuilds those shares (`site/src/shares.json`).

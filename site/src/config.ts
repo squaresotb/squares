@@ -29,8 +29,10 @@ export interface BoardInfo {
   endBlock: number | null;
 }
 
-// Team names by ESPN team id, for the games on the boards so far.
-const TEAMS: Record<number, string> = { 6: "DAL", 28: "WSH", 2: "BUF", 3: "CHI", 7: "DEN", 9: "GB", 14: "LAR", 21: "PHI", 26: "SEA", 34: "HOU" };
+// Team names by ESPN team id.
+const TEAMS: Record<number, string> = {
+  1: "ATL", 2: "BUF", 3: "CHI", 4: "CIN", 5: "CLE", 6: "DAL", 7: "DEN", 8: "DET", 9: "GB", 10: "TEN", 11: "IND", 12: "KC", 13: "LV", 14: "LAR", 15: "MIA", 16: "MIN", 17: "NE", 18: "NO", 19: "NYG", 20: "NYJ", 21: "PHI", 22: "ARI", 23: "PIT", 24: "LAC", 25: "SF", 26: "SEA", 27: "TB", 28: "WSH", 29: "CAR", 30: "JAX", 33: "BAL", 34: "HOU",
+};
 
 interface BoardFile {
   name: string;
@@ -64,6 +66,8 @@ export const current: BoardInfo = boards[boards.length - 1];
 const UNLISTED = new Set(["practice"]);
 /** True between boards: the newest board has finished and the next one isn't here yet. The site then opens on the past boards. */
 export const between: boolean = current.endBlock !== null;
+/** Shown between boards: what comes next, or "" when nothing is announced. */
+export const NEXT_NOTE = "Next board: Wild Card weekend. Bidding opens Monday, January 11.";
 /** Finished boards, newest first. */
 export const past: BoardInfo[] = (between ? boards : boards.slice(0, -1)).filter((b) => !UNLISTED.has(b.key)).reverse();
 /** Stands in for a board when none is open: nothing is read from the chain for it but the wallet's money. */
