@@ -66,7 +66,7 @@ p { margin: 0; }
 .cell small em { font-style: normal; }
 .cell small b { font-weight: 400; }
 .cell small .short { display: none; }
-.cell.open .fairline { color: var(--green); }
+.grid.shares .cell { display: flex; align-items: center; justify-content: center; height: 40px; font-size: 12px; font-weight: 400; }
 .cell.open { color: var(--muted); border-style: dashed; border-color: #b9c4d8; font-weight: 400; }
 .cell.heat0 { background: var(--heat0); border-color: #c9d6f2; }
 .cell.heat1 { background: var(--heat1); border-color: #9db5f5; }

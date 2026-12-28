@@ -1,28 +1,10 @@
 import { expect, test } from "vitest";
-import { SHARES, countdown, fair, soldShare, fairText, heat, nextBid, pair, parseBid, due, usd, when, whenDate } from "./squares";
+import { SHARES, countdown, heat, nextBid, pair, parseBid, due, usd, when, whenDate } from "./squares";
 
 test("the share table covers the board and adds up", () => {
   expect(SHARES.length).toBe(100);
   expect(SHARES.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 3);
   expect(SHARES.indexOf(Math.max(...SHARES))).toBe(70);
-});
-
-test("fair price is the pot times the share among the sold squares", () => {
-  const board = SHARES.map((_, id) => ({ holder: id === 70 || id === 0 ? "0xa" : null }));
-  const sold = soldShare(board);
-  expect(sold).toBeCloseTo(SHARES[70] + SHARES[0], 9);
-  // The sold squares' fair prices add up to the pot.
-  expect(Number(fair(70, 400_000_000n, sold) + fair(0, 400_000_000n, sold))).toBeCloseTo(400_000_000, -1);
-  // Every square sold: the plain share of the pot.
-  expect(Number(fair(70, 400_000_000n, 1))).toBeCloseTo(400_000_000 * SHARES[70], -1);
-  // An open square is priced as if it sold at its least bid; the first one on an empty board is worth that bid.
-  expect(fair(22, 0n, 0, 3_000_000n)).toBe(3_000_000n);
-  expect(fair(33, 400_000_000n, sold, 6_000_000n)).toBe((406_000_000n * BigInt(Math.round(SHARES[33] * 1e6))) / (BigInt(Math.round(sold * 1e6)) + BigInt(Math.round(SHARES[33] * 1e6))));
-  expect(fair(22, 0n, 0)).toBe(0n);
-  expect(fairText(21_400_000n)).toBe("$21");
-  expect(fairText(400_000n)).toBe("40¢");
-  expect(fairText(999_000n)).toBe("99¢");
-  expect(fairText(4_000n)).toBe("<1¢");
 });
 
 test("squares are named away digit first", () => {

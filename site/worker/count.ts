@@ -10,7 +10,7 @@
 import type { D1 } from "./types";
 import { visitorCountry, visitorIp } from "./visitor";
 
-const PAGES = new Set(["board", "activity", "rules", "terms", "privacy", "history"]);
+const PAGES = new Set(["board", "activity", "rules", "terms", "privacy", "history", "shares"]);
 const STEPS = new Set(["connect", "bid"]);
 const device = (ua: string) => (/iPad|Tablet/i.test(ua) ? "tablet" : /Mobi|Android|iPhone/i.test(ua) ? "phone" : "desktop");
 const BOT = /bot|crawl|spider|slurp|headless|preview|scan|monitor|curl|wget|python|httpclient|lighthouse/i;
