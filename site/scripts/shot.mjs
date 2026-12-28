@@ -29,7 +29,7 @@ const clickText = async (sel, text) => {
   await new Promise((r) => setTimeout(r, 1200));
 };
 if (process.argv.includes("wallet")) {
-  await clickText("button", "Connect wallet");
+  await clickText("button", "Sign in");
   await shot("wallet-panel", 1320, 960);
   await clickText("button.wallet-choice", "Test wallet");
   await new Promise((r) => setTimeout(r, 7000));

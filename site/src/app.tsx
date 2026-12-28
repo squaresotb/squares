@@ -220,7 +220,7 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
             {mine.length} <small>{mine.length === 1 ? "square" : "squares"}{mine.length ? ` · ${usd(mine.reduce((a, s) => a + s.price, 0n))}` : ""}</small>
           </div>
           <div className="k">
-            {!me ? "connect a wallet to bid" : phase === "bidding" && outbid.size > 0 ? `outbid on ${outbid.size}: ${[...outbid].map(pair).join(", ")}` : phase === "preview" ? "bidding opens soon" : phase === "bidding" ? (mine.length ? "nobody has outbid you" : "pick a square to bid") : `paid to you so far ${usd(won.mineTotal)}`}
+            {!me ? "sign in to bid" : phase === "bidding" && outbid.size > 0 ? `outbid on ${outbid.size}: ${[...outbid].map(pair).join(", ")}` : phase === "preview" ? "bidding opens soon" : phase === "bidding" ? (mine.length ? "nobody has outbid you" : "pick a square to bid") : `paid to you so far ${usd(won.mineTotal)}`}
           </div>
         </div>
       </section>
@@ -276,7 +276,7 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
       <section className="card how">
           <h2>how it works</h2>
           <ol>
-            <li>Connect a wallet and add USDC on Base. The (i) by the wallet button says how.</li>
+            <li>Sign in with an email, or connect your own wallet. Then add USDC on Base. The (i) by your USDC balance says how.</li>
             <li>The board is 100 squares: every pair of last digits, away team by home team. There is no random draw. You bid on the pairs you want.</li>
             <li>Every bid is public. A first bid is at least the square's opening bid{Math.max(...board.minimums) > 1 ? `, $1 to $${Math.max(...board.minimums)} here` : " of $1"}, and each later bid at least $1 more. If you are outbid, your money goes straight back to your wallet. You can raise your own bid. <Link to="/shares">Why opening bids differ.</Link></li>
             <li>Bidding opens {whenDate(board.opens)} and closes {whenDate(board.closes)}, with no extensions. The last bid on the chain before then wins the square.</li>
@@ -361,6 +361,8 @@ function SquarePanel({ board, outbid, id, square, phase, me, money, who, won, re
   const price = parseBid(text, least);
   const short_ = price !== null ? due(price, own ? square.price : 0n) : 0n;
   const lacking = money && short_ > money.usdc ? short_ - money.usdc : 0n;
+  // Coinbase Wallet takes its network fee from the wallet's USDC, so a bid of everything in it would fail there.
+  const noFee = wallet.walletName === PASSKEY_NAME && !!money && short_ > 0n && lacking === 0n && money.usdc < short_ + FEE_ROOM;
 
   async function send() {
     if (!board.address || price === null) return;
@@ -437,8 +439,8 @@ function SquarePanel({ board, outbid, id, square, phase, me, money, who, won, re
               least {usd(least)}
             </button>
           </div>
-          <button type="button" className="btn go" disabled={!!step || price === null || (!!me && !wallet.wrongChain && (!money || lacking > 0n))} onClick={() => void send()}>
-            {step ? STEP_TEXT[step] : !me ? "Connect wallet to bid" : wallet.wrongChain ? `Switch to ${chain.name}` : price === null ? `Bid at least ${usd(least)}` : `${own ? "Raise to" : "Bid"} ${usd(price)}`}
+          <button type="button" className="btn go" disabled={!!step || price === null || (!!me && !wallet.wrongChain && (!money || lacking > 0n || noFee))} onClick={() => void send()}>
+            {step ? STEP_TEXT[step] : !me ? "Sign in to bid" : wallet.wrongChain ? `Switch to ${chain.name}` : price === null ? `Bid at least ${usd(least)}` : `${own ? "Raise to" : "Bid"} ${usd(price)}`}
           </button>
           <p className="small muted" role="status">
             {error ? (
@@ -449,6 +451,8 @@ function SquarePanel({ board, outbid, id, square, phase, me, money, who, won, re
               "Whole dollars only."
             ) : lacking > 0n ? (
               <span className="error">This wallet needs {usd(lacking)} more USDC on Base.</span>
+            ) : noFee ? (
+              <span className="error">This wallet needs about a cent more USDC for the network fee.</span>
             ) : me && money ? (
               payText(own ? square.price : 0n, short_)
             ) : (
@@ -502,6 +506,9 @@ function Balance({ money, address, reload }: { money: Money; address: Address; r
   );
 }
 
+/** What a Coinbase Wallet must hold beyond a bid for its network fee: a cent, about three times the fee. */
+const FEE_ROOM = 10_000n;
+
 /** How to get USDC into the wallet, and what network fees take. The site sells nothing. */
 function Funds({ money }: { money: Money | null }) {
   const wallet = useWallet();
@@ -517,7 +524,7 @@ function Funds({ money }: { money: Money | null }) {
         </span>
         {!account ? (
           <button type="button" className="btn line mini" onClick={() => { wallet.setPanel(true); window.scrollTo(0, 0); }}>
-            Connect
+            Sign in
           </button>
         ) : passkey ? (
           <button type="button" className="btn line mini" onClick={() => openPasskeyBuy()}>
@@ -536,7 +543,7 @@ function Funds({ money }: { money: Money | null }) {
         <div className="pop small" role="note">
           <p>Bids are paid in USDC on {chain.name}.</p>
           <p>{passkey ? `Add USDC opens Coinbase in a small window: choose ${chain.name} as the network there. Or send USDC on ${chain.name} to your address from any exchange.` : `Buy USDC on ${chain.name} in your wallet, or send it to your address from any exchange. This page updates when it arrives.`}</p>
-          <p>Keep about $1 extra for network fees. Coinbase Wallet takes them from your USDC, under a cent a bid. MetaMask can too, at about 10 cents a bid. Other wallets may ask for a little ETH on Base.</p>
+          <p>{passkey ? "Keep about 10 cents extra for network fees. They come out of your USDC, under a cent a bid." : "Keep about $1 extra for network fees. Coinbase Wallet takes them from your USDC, under a cent a bid. MetaMask can too, at about 10 cents a bid. Other wallets may ask for a little ETH on Base."}</p>
         </div>
       )}
     </section>

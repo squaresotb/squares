@@ -5,7 +5,7 @@ import { PASSKEY_BUY, openPasskeyBuy } from "./fund";
 import { usd } from "./squares";
 import { PASSKEY, PASSKEY_NAME, short, useWallet, type WalletInfo } from "./wallet";
 
-/** The header's wallet button: connect with a passkey wallet or a wallet the visitor already has; then the address. */
+/** The header's wallet button: sign in with an email (Coinbase Wallet) or connect a wallet the visitor already has; then the address. */
 export function WalletButton({ money }: { money: Money | null }) {
   const { wallets, account, walletName, wrongChain, connect, disconnect, switchChain, panel: open, setPanel: setOpen } = useWallet();
   const [busy, setBusy] = useState<string | null>(null);
@@ -49,7 +49,7 @@ export function WalletButton({ money }: { money: Money | null }) {
   return (
     <div className="wallet-wrap" ref={root}>
       <button type="button" className={wrongChain ? "wallet warn" : "wallet"} aria-expanded={open} aria-controls="wallet-panel" onClick={() => setOpen(!open)}>
-        {account ? `${short(account)}${money ? ` · ${usd(money.usdc)}` : ""}` : "Connect wallet"}
+        {account ? `${short(account)}${money ? ` · ${usd(money.usdc)}` : ""}` : "Sign in"}
       </button>
       {open && (
         <div id="wallet-panel" className="wallet-panel">
@@ -98,21 +98,21 @@ export function WalletButton({ money }: { money: Money | null }) {
                   setOpen(false);
                 }}
               >
-                Disconnect
+                Sign out
               </button>
             </>
           ) : (
             <>
               {passkey && (
                 <>
-                  <p className="label">No wallet yet?</p>
+                  <p className="label">With an email</p>
                   <button type="button" className="wallet-choice" disabled={!!busy} onClick={() => pick(passkey)}>
                     <b>{busy === PASSKEY ? "Opening…" : PASSKEY_NAME}</b>
-                    <span>Sign in with an email. No app to install. Run by Coinbase.</span>
+                    <span>Sign in or sign up with an email. No app to install.</span>
                   </button>
                 </>
               )}
-              <p className="label">Your wallet</p>
+              <p className="label">Already have a wallet?</p>
               {others.length ? (
                 others.map((w) => (
                   <button key={w.uuid} type="button" className="wallet-choice" disabled={!!busy} onClick={() => pick(w)}>
