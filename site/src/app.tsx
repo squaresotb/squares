@@ -55,7 +55,7 @@ function Shell() {
     if (counted) track(counted);
   }, [counted]);
   const page =
-    path === "/stats" ? <Stats /> : path === "/rules" ? <Rules /> : path === "/terms" ? <Terms /> : path === "/privacy" ? <Privacy /> : path === "/history" || idle ? <History /> : path === "/shares" ? <Shares /> : activity ? <Feed all history={live.history} who={(a) => (a === null ? "nobody yet" : a === me ? "you" : short(a))} info={board} /> : <BoardPage key={board.key} board={board} live={live} />;
+    path === "/stats" ? <Stats /> : path === "/rules" ? <Rules /> : path === "/terms" ? <Terms /> : path === "/privacy" ? <Privacy /> : path === "/shares" ? <Shares /> : path === "/history" || idle ? <History /> : activity ? <Feed all history={live.history} who={(a) => (a === null ? "nobody yet" : a === me ? "you" : short(a))} info={board} /> : <BoardPage key={board.key} board={board} live={live} />;
   return (
     <div className="page">
       <header className="top">
