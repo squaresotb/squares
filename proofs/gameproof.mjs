@@ -59,6 +59,27 @@ export function load(dir, g) {
 export const bdlKey = () =>
   readFileSync(process.env.BALLDONTLIE_KEY_FILE ?? join(homedir(), '.squares', 'balldontlie-key.txt'), 'utf8').trim()
 
+// What the source answers right now, saved next to the proofs when one fails: a proof fails when the answer isn't
+// in the expected shape, and the attestor doesn't say what it saw. Asked from here, so it can differ from what the
+// attestor was sent. Returns one line for the log.
+export async function capture(dir, kind, params, key) {
+  try {
+    const res = await fetch(params.url, { headers: { ...params.headers, ...(key ? { Authorization: key } : {}) }, signal: AbortSignal.timeout(20_000) })
+    const body = await res.text()
+    if (key && body.includes(key)) return 'answer not saved: it contains the key'
+    const head = [...res.headers].map(([k, v]) => `${k}: ${v}`).join('\n')
+    const file = `${dir}/failed-${kind}-${new Date().toISOString().replace(/[:.]/g, '-')}.http`
+    writeFileSync(file, `HTTP ${res.status}\n${head}\n\n${body}`)
+    // The pattern's body part, tried on this answer.
+    const HEAD = String.raw`^HTTP/1\.1 200 [^\r\n]*\r\n(?:[^\r\n]+\r\n)*\r\n`
+    const pattern = params.responseMatches[0].value
+    const fits = pattern.startsWith(HEAD) && new RegExp(`^${pattern.slice(HEAD.length)}`).test(body)
+    return `answer saved to ${file} (HTTP ${res.status}; asked from here it ${fits ? 'fits' : 'does not fit'} the pattern)`
+  } catch (e) {
+    return `answer not saved: ${e.message}`
+  }
+}
+
 // Real proofs of a game's four requests through Reclaim's hosted attestor, saved to `dir`. The BALLDONTLIE key goes
 // only in the hidden headers; a proof that contains it is not saved. With `only`, proofs already saved are kept.
 // Returns how many failed.
@@ -82,6 +103,7 @@ export async function proveGame(dir, g, { key = bdlKey(), only = false, log = co
     } catch (e) {
       failed++
       log(`${kind}: FAILED in ${secs()}s: ${e.message}`)
+      log(`   ${await capture(dir, kind, r[kind], kind === 'bdlGame' ? key : null)}`)
     }
     await sleep(kind === 'bdlGame' ? 13_000 : 3_000)
   }

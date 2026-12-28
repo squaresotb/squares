@@ -177,3 +177,6 @@ for (const ev of parseEventLogs({ abi, logs: receipt.logs })) {
     console.log(`  ${PAYOUTS[x.payout].padEnd(13)} ${spot(x.square)} is unsold: ${usd(x.carry)} rolls to the next payout`)
   }
 }
+// The attestor client keeps its connection open, so the process is ended here: left to itself it never exits, and the
+// runner would count a settled game as a failed pass.
+process.exit(0)
