@@ -78,7 +78,7 @@ function Shell() {
       {page}
       <footer className="foot">
         <Link to="/">Board</Link>
-        <Link to="/activity">Activity</Link>
+        {current.address && <Link to="/activity">Activity</Link>}
         <Link to="/rules">Rules</Link>
         <Link to="/history">Past boards</Link>
         <Link to="/terms">Terms</Link>
@@ -185,10 +185,11 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
   }, [live.history, me, squares]);
   const who = (a: string | null): string => (a === null ? "nobody yet" : a === me ? "you" : short(a));
 
+  // A board announced before its games are set has no closing time yet.
+  const closesAt = board.closes ? whenDate(board.closes) : "10 minutes before the first kickoff";
   return (
     <>
       {(phase === "bidding" || phase === "preview") && <Funds money={live.money} />}
-      {between && board.key === current.key && <p className="notice">This board is finished. {NEXT_NOTE || "The next one will appear here when it is announced."}</p>}
       <div className="strip">
         <div className="hash" />
         <div className="tag">
@@ -201,7 +202,7 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
         <div className="tile">
           <div className="k">{phase === "preview" ? "bidding opens" : phase === "bidding" ? "auction ends - bidding closes in" : phase === "playing" ? "bidding closed" : "board settled"}</div>
           <div className={phase === "preview" ? "v date" : "v"}>{phase === "preview" ? whenDate(board.opens) : phase === "bidding" ? countdown(board.closes - now) : phase === "playing" ? gameName(board, state?.nextGame ?? 0) : "all paid"}</div>
-          <div className="k">{phase === "preview" ? `auction ends - bidding closes ${whenDate(board.closes)}` : phase === "bidding" ? `${whenDate(board.closes)} · no extensions` : phase === "playing" ? "next game to settle" : "thanks for playing"}</div>
+          <div className="k">{phase === "preview" ? `auction ends - bidding closes ${closesAt}` : phase === "bidding" ? `${whenDate(board.closes)} · no extensions` : phase === "playing" ? "next game to settle" : "thanks for playing"}</div>
         </div>
         <div className="tile">
           <div className="k">pot, held by the contract</div>
@@ -282,7 +283,7 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
             <li>Sign in with an email, or connect your own wallet. Then add USDC on Base. The (i) by your USDC balance says how.</li>
             <li>The board is 100 squares: every pair of last digits, away team by home team. There is no random draw. You bid on the pairs you want.</li>
             <li>Every bid is public. A first bid is at least the square's opening bid{Math.max(...board.minimums) > 1 ? `, $1 to $${Math.max(...board.minimums)} here` : " of $1"}, and each later bid at least $1 more. If you are outbid, your money goes straight back to your wallet. You can raise your own bid. <Link to="/shares">Why opening bids differ.</Link></li>
-            <li>Bidding opens {whenDate(board.opens)} and closes {whenDate(board.closes)}, with no extensions. The last bid on the chain before then wins the square.</li>
+            <li>Bidding opens {whenDate(board.opens)} and closes {closesAt}, with no extensions. The last bid on the chain before then wins the square.</li>
             <li>The pot is everything the winning bids paid{board.games.length > 1 && <>, split equally between the {board.games.length} games</>}. Each game pays 10% after the first quarter, 20% at the half, 20% after the third quarter and 50% at the final score, overtime included.</li>
             <li>If a payout lands on a square nobody bought, it rolls into the next payout. If the last game's final lands on one, that payout is refunded to every sold square in proportion to what it paid.</li>
           </ol>
@@ -633,9 +634,9 @@ function Games({ info, state, history, pot, who, live }: { info: BoardInfo; stat
           <div key={i} className="game">
             <div className="row">
               <span>
-                {g.away} @ {g.home}
+                {g.kickoff ? `${g.away} @ ${g.home}` : `game ${i + 1}`}
               </span>
-              <span className="muted">{st === "voided" ? "voided: refunded" : st === "settled" ? "final" : live?.game === i ? live.score.detail.toLowerCase() : whenDate(g.kickoff)}</span>
+              <span className="muted">{st === "voided" ? "voided: refunded" : st === "settled" ? "final" : live?.game === i ? live.score.detail.toLowerCase() : g.kickoff ? whenDate(g.kickoff) : "matchup to come"}</span>
             </div>
             {live?.game === i && !settled && <LiveGame g={g} score={live.score} pending={live.pending} last={i === info.games.length - 1} who={who} />}
             {settled?.kind === "settled" &&

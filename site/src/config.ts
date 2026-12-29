@@ -61,11 +61,29 @@ function make(key: string, file: BoardFile): BoardInfo {
 
 /** Every board, oldest first. The last one is the board the site opens on; the others are its history. */
 export const boards: BoardInfo[] = [make("practice", practice), make("xmas26", xmas26)];
-export const current: BoardInfo = boards[boards.length - 1];
+const newest: BoardInfo = boards[boards.length - 1];
 /** Boards reached only by their own link (/board/<key>), never listed: the practice board. */
 const UNLISTED = new Set(["practice"]);
-/** True between boards: the newest board has finished and the next one isn't here yet. The home page keeps showing the finished board, with a note on what comes next. */
-export const between: boolean = current.endBlock !== null;
+/** True between boards: the newest board has finished and the next one isn't deployed yet. */
+export const between: boolean = newest.endBlock !== null;
+/**
+ * The next board, shown on the home page between boards before its games are set: the opening bids, no contract.
+ * A closing time or kickoff of 0 means "not set yet". Replace it with the real board file once the matchups are known.
+ */
+const UPCOMING: BoardInfo = {
+  key: "next",
+  name: "Wild Card 2027",
+  about: "The six Wild Card games, January 16 to 18. Matchups are set Sunday night, January 10.",
+  opens: 1799715600,
+  closes: 0,
+  games: Array.from({ length: 6 }, () => ({ home: "Home", away: "Away", kickoff: 0 })),
+  minimums: newest.minimums,
+  address: null,
+  deployBlock: 0,
+  endBlock: null,
+};
+/** The board the home page shows. */
+export const current: BoardInfo = between ? UPCOMING : newest;
 /** Shown between boards: what comes next, or "" when nothing is announced. */
 export const NEXT_NOTE = "Next board: Wild Card weekend. Bidding opens Monday, January 11.";
 /** Finished boards, newest first. */
