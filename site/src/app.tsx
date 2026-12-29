@@ -3,7 +3,7 @@ import type { Address } from "viem";
 import { WalletButton } from "./WalletButton";
 import { chain } from "./chain";
 import { Privacy, Rules, Terms } from "./Legal";
-import { NEXT_NOTE, PAYOUT_NAMES, WEIGHTS, between, boardFor, current, past, type BoardInfo, type GameInfo } from "./config";
+import { PAYOUT_NAMES, WEIGHTS, boardFor, current, past, type BoardInfo, type GameInfo } from "./config";
 import type { BoardState, Item, Money, SquareState } from "./data";
 import { openPasskeyBuy } from "./fund";
 import { Link, usePath } from "./route";
@@ -133,7 +133,6 @@ function History() {
   return (
     <section className="card legal">
       <h1>Past boards</h1>
-      {between && <p>No board is open right now. {NEXT_NOTE || "The next one will appear here when it is announced."}</p>}
       {past.length === 0 && <p>{current.name} is the first board. Each finished board will be listed here with its squares, every bid, the results and the payouts, read from the blockchain.</p>}
       {past.length > 0 && <p>Each finished board keeps its squares, every bid, the results and the payouts, read from the blockchain.</p>}
       <ul>

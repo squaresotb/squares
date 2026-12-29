@@ -84,8 +84,6 @@ const UPCOMING: BoardInfo = {
 };
 /** The board the home page shows. */
 export const current: BoardInfo = between ? UPCOMING : newest;
-/** Shown between boards: what comes next, or "" when nothing is announced. */
-export const NEXT_NOTE = "Next board: Wild Card weekend. Bidding opens Monday, January 11.";
 /** Finished boards, newest first. */
 export const past: BoardInfo[] = (between ? boards : boards.slice(0, -1)).filter((b) => !UNLISTED.has(b.key)).reverse();
 export const boardFor = (key: string): BoardInfo | null => boards.find((b) => b.key === key) ?? null;
