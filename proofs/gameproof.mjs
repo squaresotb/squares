@@ -59,6 +59,18 @@ export function load(dir, g) {
 export const bdlKey = () =>
   readFileSync(process.env.BALLDONTLIE_KEY_FILE ?? join(homedir(), '.squares', 'balldontlie-key.txt'), 'utf8').trim()
 
+// Whether a source's answer, asked for plainly from here, is in the shape its proof needs. A proof of an answer that
+// isn't can't be made, and trying takes a while.
+const HEAD = String.raw`^HTTP/1\.1 200 [^\r\n]*\r\n(?:[^\r\n]+\r\n)*\r\n`
+const fitsBody = (params, body) => {
+  const pattern = params.responseMatches[0].value
+  return pattern.startsWith(HEAD) && new RegExp(`^${pattern.slice(HEAD.length)}`).test(body)
+}
+export async function ready(params) {
+  const res = await fetch(params.url, { headers: params.headers, signal: AbortSignal.timeout(20_000) })
+  return res.ok && fitsBody(params, await res.text())
+}
+
 // What the source answers right now, saved next to the proofs when one fails: a proof fails when the answer isn't
 // in the expected shape, and the attestor doesn't say what it saw. Asked from here, so it can differ from what the
 // attestor was sent. Returns one line for the log.
@@ -70,10 +82,7 @@ export async function capture(dir, kind, params, key) {
     const head = [...res.headers].map(([k, v]) => `${k}: ${v}`).join('\n')
     const file = `${dir}/failed-${kind}-${new Date().toISOString().replace(/[:.]/g, '-')}.http`
     writeFileSync(file, `HTTP ${res.status}\n${head}\n\n${body}`)
-    // The pattern's body part, tried on this answer.
-    const HEAD = String.raw`^HTTP/1\.1 200 [^\r\n]*\r\n(?:[^\r\n]+\r\n)*\r\n`
-    const pattern = params.responseMatches[0].value
-    const fits = pattern.startsWith(HEAD) && new RegExp(`^${pattern.slice(HEAD.length)}`).test(body)
+    const fits = fitsBody(params, body)
     return `answer saved to ${file} (HTTP ${res.status}; asked from here it ${fits ? 'fits' : 'does not fit'} the pattern)`
   } catch (e) {
     return `answer not saved: ${e.message}`

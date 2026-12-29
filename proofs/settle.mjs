@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { createPublicClient, encodeFunctionData, http, isAddress, parseAbi, parseEventLogs } from 'viem'
 import { games as known } from './games.mjs'
-import { load, proveGame, requests, saved } from './gameproof.mjs'
+import { load, proveGame, ready, requests, saved } from './gameproof.mjs'
 
 const abi = parseAbi([
   'struct Claim { string provider; string parameters; string context; bytes32 identifier; address owner; uint32 timestampS; uint32 epoch; bytes[] signatures; }',
@@ -99,6 +99,10 @@ if (o.fresh || !saved(dir) || stale()) {
   const res = await fetch(requests(g).espnStatus.url, { headers: { accept: 'application/json' } })
   const status = res.ok ? await res.json() : null
   if (!status?.type?.completed) stop(2, `ESPN does not show this game as final yet (${status?.type?.detail ?? `HTTP ${res.status}`}).`)
+  // ESPN's line scores come from its live feed during a game and for some minutes after it; the proof needs the
+  // settled ones that replace them.
+  const lines = await Promise.all([ready(requests(g).espnLinesHome), ready(requests(g).espnLinesAway)]).catch(() => [false])
+  if (!lines.every(Boolean)) stop(2, "ESPN's line scores for this game aren't settled yet.")
   console.log('Making the proofs...')
   const failed = await proveGame(dir, g, { only: !o.fresh && !stale() })
   if (failed) stop(1, `${failed} of the proofs failed. Run again to retry them; the ones made are saved.`)
