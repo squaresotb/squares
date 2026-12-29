@@ -64,14 +64,12 @@ export const boards: BoardInfo[] = [make("practice", practice), make("xmas26", x
 export const current: BoardInfo = boards[boards.length - 1];
 /** Boards reached only by their own link (/board/<key>), never listed: the practice board. */
 const UNLISTED = new Set(["practice"]);
-/** True between boards: the newest board has finished and the next one isn't here yet. The site then opens on the past boards. */
+/** True between boards: the newest board has finished and the next one isn't here yet. The home page keeps showing the finished board, with a note on what comes next. */
 export const between: boolean = current.endBlock !== null;
 /** Shown between boards: what comes next, or "" when nothing is announced. */
 export const NEXT_NOTE = "Next board: Wild Card weekend. Bidding opens Monday, January 11.";
 /** Finished boards, newest first. */
 export const past: BoardInfo[] = (between ? boards : boards.slice(0, -1)).filter((b) => !UNLISTED.has(b.key)).reverse();
-/** Stands in for a board when none is open: nothing is read from the chain for it but the wallet's money. */
-export const NO_BOARD: BoardInfo = { ...current, address: null };
 export const boardFor = (key: string): BoardInfo | null => boards.find((b) => b.key === key) ?? null;
 
 /** Each game's payouts as parts of its share of the pot: first quarter, half, third quarter, final. */
