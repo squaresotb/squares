@@ -280,11 +280,11 @@ function BoardPage({ board, live }: { board: BoardInfo; live: Live }) {
           <h2>how it works</h2>
           <ol>
             <li>Sign in with an email, or connect your own wallet. Then add USDC on Base. The (i) by your USDC balance says how.</li>
-            <li>The board is 100 squares: every pair of last digits, away team by home team. There is no random draw. You bid on the pairs you want.</li>
+            <li>The board is 100 squares: every pair of last digits, away team by home team. There is no random draw. You bid on the pairs you want.{board.games.length > 1 && <> The one board is used for all {board.games.length} games: a square you win plays in every game.</>}</li>
             <li>Every bid is public. A first bid is at least the square's opening bid{Math.max(...board.minimums) > 1 ? `, $1 to $${Math.max(...board.minimums)} here` : " of $1"}, and each later bid at least $1 more. If you are outbid, your money goes straight back to your wallet. You can raise your own bid. <Link to="/shares">Why opening bids differ.</Link></li>
             <li>Bidding opens {whenDate(board.opens)} and closes {closesAt}, with no extensions. The last bid on the chain before then wins the square.</li>
             <li>The pot is everything the winning bids paid{board.games.length > 1 && <>, split equally between the {board.games.length} games</>}. Each game pays 10% after the first quarter, 20% at the half, 20% after the third quarter and 50% at the final score, overtime included.</li>
-            <li>If a payout lands on a square nobody bought, it rolls into the next payout. If the last game's final lands on one, that payout is refunded to every sold square in proportion to what it paid.</li>
+            <li>If a payout lands on a square nobody bought, it rolls into the next payout{board.games.length > 1 && <>: the next one in the same game, or the first-quarter payout of the next game</>}. If the last game's final lands on one, that payout is refunded to every sold square in proportion to what it paid.</li>
           </ol>
           <p className="small muted">Money is USDC on Base, held by a contract nobody controls{board.address && <>, whose <a href={`${chain.sources}/${board.address}`} target="_blank" rel="noreferrer">source code is public and verified</a></>}. Results are proven from two score sources that must agree. Network fees are paid by your wallet: under a cent to about 10 cents a bid, depending on the wallet. The full <Link to="/rules">rules</Link> are short.</p>
         </section>
